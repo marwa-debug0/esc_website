@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  --font-sans: var(--font-ibm-plex-sans), "IBM Plex Sans", sans-serif;
+
+  --color-void: #0b0b0c;
+  --color-charcoal: #151517;
+  --color-paper: #f3efe6;
+  --color-chalk: #a8a298;
+  --color-esc-red: #af0305;
+  --color-esc-red-bright: #d61f22;
+  --color-court-line: #262523;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-void: #0b0b0c;
+  --bg-charcoal: #151517;
+  --ink-paper: #f3efe6;
+  --ink-chalk: #a8a298;
+  --esc-red: #af0305;
+  --esc-red-bright: #d61f22;
+  --line-court: #262523;
+}
+
+html {
+  background-color: var(--bg-void);
+  color: var(--ink-paper);
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--bg-void);
+  color: var(--ink-paper);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tactile poster grain overlay */
+.poster-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+}
+
+/* Halftone dot screen for photos & poster blocks */
+.halftone-overlay {
+  background-image: radial-gradient(rgba(11, 11, 12, 0.48) 1.15px, transparent 1.15px);
+  background-size: 4px 4px;
+}
+
+.halftone-photo {
+  filter: grayscale(100%) contrast(1.28) brightness(0.94);
+}
+
+/* Triangle & torn-paper clip paths */
+.clip-triangle-corner {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+}
+
+.clip-triangle-both {
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 12px);
+}
+
+.clip-torn-a {
+  clip-path: polygon(2% 4%, 34% 0%, 68% 3%, 98% 1%, 100% 42%, 97% 97%, 63% 100%, 31% 96%, 0% 99%, 3% 48%);
+}
+
+.clip-torn-b {
+  clip-path: polygon(0% 2%, 44% 5%, 88% 0%, 100% 14%, 96% 88%, 85% 100%, 38% 96%, 4% 100%, 1% 52%);
+}
+
+.clip-torn-c {
+  clip-path: polygon(4% 0%, 56% 4%, 99% 2%, 97% 62%, 100% 98%, 52% 95%, 12% 100%, 0% 82%, 2% 28%);
+}
+
+/* 3D collectible card flip utilities */
+.perspective-1000 {
+  perspective: 1100px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Custom focus ring */
+:focus-visible {
+  outline: 2px solid #d61f22;
+  outline-offset: 3px;
+}
+
+/* Hide default cursor only when custom eagle cursor is active on desktop */
+@media (pointer: fine) {
+  body.esc-eagle-cursor-active,
+  body.esc-eagle-cursor-active a,
+  body.esc-eagle-cursor-active button {
+    cursor: none;
+  }
+}

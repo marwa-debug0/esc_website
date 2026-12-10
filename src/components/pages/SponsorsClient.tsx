@@ -1,0 +1,264 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import type { ClubStat, SponsorItem } from "@/lib/types";
+import { useLanguage } from "@/lib/i18n/context";
+import { isItemVisible, submitSponsorInquiry } from "@/lib/data/repository";
+import { readDemoStore } from "@/lib/data/demo-store";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { PageHero } from "@/components/ui/PageHero";
+import { TriangleBullet } from "@/components/ui/Marks";
+
+export function SponsorsClient({
+  initialSponsors,
+  stats,
+}: {
+  initialSponsors: SponsorItem[];
+  stats: ClubStat[];
+}) {
+  const { pick } = useLanguage();
+  const [sponsors, setSponsors] = useState(initialSponsors);
+  const [org, setOrg] = useState("");
+  const [contact, setContact] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (isSupabaseConfigured()) return;
+    const demo = readDemoStore();
+    setSponsors(demo.sponsors.filter((s) => isItemVisible(s)));
+  }, []);
+
+  const realStats = stats.filter((s) => s.is_real);
+
+  const deliverables = [
+    {
+      title_fr: "Visibilité Terrain & Maillots",
+      title_en: "Court & Jersey Visibility",
+      desc_fr:
+        "Logo sur les maillots des équipes école, banderoles autour du terrain extérieur ENSIAS et stands pendant les tournois.",
+      desc_en:
+        "Crest placement on school team kits, perimeter banners on the ENSIAS outdoor court, and booths during cups.",
+    },
+    {
+      title_fr: "Audience Étudiante Ingénieurs",
+      title_en: "Engineering Campus Reach",
+      desc_fr:
+        "Accès direct aux étudiants 1A, 2A et 3A de l'ENSIAS à Rabat via nos événements et notre communauté Instagram (1 901 abonnés).",
+      desc_en:
+        "Direct connection with ENSIAS 1A/2A/3A engineering students in Rabat through live events and Instagram (1,901 followers).",
+    },
+    {
+      title_fr: "Co-branding Événements",
+      title_en: "Event Naming & Activation",
+      desc_fr:
+        "Associez votre marque à un tournoi inter-écoles, au Match de la Semaine ou à des dotations sportives.",
+      desc_en:
+        "Co-brand inter-school tournaments, Match of the Week features, or equipment kits.",
+    },
+  ];
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setSending(true);
+    try {
+      await submitSponsorInquiry({
+        organization: org.trim(),
+        contact_name: contact.trim(),
+        email: email.trim(),
+        message: message.trim(),
+      });
+      setSent(true);
+      setOrg("");
+      setContact("");
+      setEmail("");
+      setMessage("");
+    } catch {
+      setError(
+        pick(
+          "Impossible d'envoyer le message pour le moment.",
+          "Could not submit message right now."
+        )
+      );
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div>
+      <PageHero
+        eyebrow={pick("PARTENARIATS", "PARTNER WITH US")}
+        title={pick("Devenir Sponsor", "Sponsor ESC")}
+        subtitle={pick(
+          "Soutenez un club actif, structuré et visible au cœur de l'ENSIAS Rabat depuis 2020.",
+          "Back an active, organized, high-visibility student sports club at ENSIAS Rabat since 2020."
+        )}
+        stamp="SINCE 2020"
+      />
+
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 space-y-14">
+        {/* Verified Numbers */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {realStats.map((st) => (
+            <div key={st.id} className="border-2 border-[#262523] bg-[#151517] p-5">
+              <div className="font-display text-4xl font-black italic text-[#AF0305]">
+                {st.value_display}
+              </div>
+              <div className="mt-1 text-xs font-semibold uppercase tracking-wider text-[#F3EFE6]">
+                {pick(st.label_fr, st.label_en)}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* What Sponsors Get + PDF Pack */}
+        <div className="grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7 space-y-4">
+            <h2 className="font-display text-3xl font-black italic uppercase text-[#F3EFE6]">
+              {pick("Ce que reçoivent nos partenaires", "What Sponsors Get")}
+            </h2>
+            <div className="space-y-4">
+              {deliverables.map((item) => (
+                <div key={item.title_en} className="border-l-4 border-[#AF0305] bg-[#151517] p-5">
+                  <h3 className="font-display text-2xl font-black uppercase text-[#F3EFE6]">
+                    {pick(item.title_fr, item.title_en)}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#A8A298]">
+                    {pick(item.desc_fr, item.desc_en)}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-2">
+              <a
+                href="/esc-sponsor-pack.pdf"
+                download="ESC-Sponsor-Pack.pdf"
+                className="clip-triangle-corner inline-flex items-center gap-2 bg-[#F3EFE6] px-6 py-3 font-display text-sm font-black uppercase tracking-wider text-[#0B0B0C] hover:bg-[#AF0305] hover:text-[#F3EFE6]"
+              >
+                <TriangleBullet className="h-2.5 w-2.5 text-[#AF0305]" />
+                <span>
+                  {pick("Télécharger le Dossier Sponsor (PDF)", "Download Sponsor Pack (PDF)")}
+                </span>
+              </a>
+            </div>
+          </div>
+
+          {/* Contact Form */}
+          <div className="lg:col-span-5">
+            <form
+              onSubmit={handleSubmit}
+              className="border-2 border-[#262523] bg-[#151517] p-6 space-y-4"
+            >
+              <h2 className="font-display text-3xl font-black italic uppercase text-[#F3EFE6]">
+                {pick("Prendre contact", "Partner Inquiry")}
+              </h2>
+
+              {sent && (
+                <div className="border border-[#AF0305] bg-[#AF0305]/15 p-3 text-xs font-medium text-[#F3EFE6]">
+                  {pick(
+                    "Merci ! Votre message est enregistré dans le tableau de bord du bureau ESC.",
+                    "Thank you! Your message has been logged in the ESC board inbox."
+                  )}
+                </div>
+              )}
+
+              {error && (
+                <div className="border border-[#AF0305] p-3 text-xs text-[#AF0305]">
+                  {error}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A8A298]">
+                  {pick("Entreprise / Organisation", "Organization")}
+                </label>
+                <input
+                  required
+                  value={org}
+                  onChange={(e) => setOrg(e.target.value)}
+                  className="mt-1.5 w-full border border-[#262523] bg-[#0B0B0C] px-3 py-2.5 text-sm text-[#F3EFE6]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A8A298]">
+                  {pick("Nom du contact", "Contact Name")}
+                </label>
+                <input
+                  required
+                  value={contact}
+                  onChange={(e) => setContact(e.target.value)}
+                  className="mt-1.5 w-full border border-[#262523] bg-[#0B0B0C] px-3 py-2.5 text-sm text-[#F3EFE6]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A8A298]">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1.5 w-full border border-[#262523] bg-[#0B0B0C] px-3 py-2.5 text-sm text-[#F3EFE6]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A8A298]">
+                  Message
+                </label>
+                <textarea
+                  required
+                  rows={4}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  className="mt-1.5 w-full border border-[#262523] bg-[#0B0B0C] px-3 py-2.5 text-sm text-[#F3EFE6]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={sending}
+                className="w-full bg-[#AF0305] px-5 py-3 font-display text-base font-black italic tracking-wider uppercase text-[#F3EFE6] hover:bg-[#D61F22] disabled:opacity-60"
+              >
+                {sending
+                  ? pick("Envoi...", "Sending...")
+                  : pick("Envoyer la proposition", "Send inquiry")}
+              </button>
+            </form>
+          </div>
+        </div>
+
+        {/* Current Sponsor Slots */}
+        <div>
+          <h2 className="font-display text-2xl font-black uppercase text-[#F3EFE6]">
+            {pick("Emplacements Partenaires", "Partner Slots")}
+          </h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            {sponsors.map((sp) => (
+              <div
+                key={sp.id}
+                className="border border-dashed border-[#262523] bg-[#0B0B0C] p-4"
+              >
+                <div className="font-display text-xl font-black uppercase text-[#F3EFE6]">
+                  {sp.name}
+                </div>
+                <p className="mt-1 text-xs text-[#A8A298]">
+                  {pick(sp.tagline_fr, sp.tagline_en)}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
