@@ -49,23 +49,54 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
 }
 
+/* Crisp blueprint / court grid for hero canvas */
+.bg-court-grid {
+  background-image:
+    linear-gradient(to right, rgba(243, 239, 230, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 239, 230, 0.055) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.bg-paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(11, 11, 12, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 11, 12, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
 /* Halftone dot screen for photos & poster blocks */
 .halftone-overlay {
-  background-image: radial-gradient(rgba(11, 11, 12, 0.48) 1.15px, transparent 1.15px);
+  background-image: radial-gradient(rgba(11, 11, 12, 0.5) 1.2px, transparent 1.2px);
   background-size: 4px 4px;
 }
 
 .halftone-photo {
-  filter: grayscale(100%) contrast(1.28) brightness(0.94);
+  filter: grayscale(100%) contrast(1.28) brightness(0.95);
+}
+
+/* Slow spin for circular seal badges (respects reduced motion) */
+@keyframes esc-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: esc-spin-slow 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-slow {
+    animation: none;
+  }
 }
 
 /* Triangle & torn-paper clip paths */
 .clip-triangle-corner {
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
-}
-
-.clip-triangle-both {
-  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 12px);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
 }
 
 .clip-torn-a {
@@ -108,7 +139,8 @@ body {
 @media (pointer: fine) {
   body.esc-eagle-cursor-active,
   body.esc-eagle-cursor-active a,
-  body.esc-eagle-cursor-active button {
+  body.esc-eagle-cursor-active button,
+  body.esc-eagle-cursor-active [role="button"] {
     cursor: none;
   }
 }

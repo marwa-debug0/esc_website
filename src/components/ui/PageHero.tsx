@@ -1,6 +1,6 @@
 "use client";
 
-import { RubberStamp, TriangleBullet } from "./Marks";
+import { RubberStamp, StarburstSticker, TriangleBullet } from "./Marks";
 
 export function PageHero({
   eyebrow,
@@ -14,21 +14,32 @@ export function PageHero({
   stamp?: string;
 }) {
   return (
-    <section className="relative border-b border-[#262523] bg-[#151517]/70 py-12 sm:py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <span className="flex items-center gap-2 font-display text-xs font-extrabold tracking-[0.22em] uppercase text-[#AF0305]">
-            <TriangleBullet className="h-2.5 w-2.5" />
-            {eyebrow}
-          </span>
-          {stamp && <RubberStamp text={stamp} />}
+    <section className="relative overflow-hidden border-b-2 border-[#0B0B0C] bg-[#F3EFE6] bg-paper-grid py-12 text-[#0B0B0C] sm:py-16">
+      <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-end sm:px-6">
+        <div className="max-w-3xl">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#0B0B0C] bg-[#AF0305] px-3 py-0.5 font-display text-xs font-black tracking-[0.16em] uppercase text-[#F3EFE6]">
+              <TriangleBullet className="h-2 w-2" />
+              {eyebrow}
+            </span>
+            {stamp && <RubberStamp text={stamp} />}
+          </div>
+          <h1 className="mt-4 font-display text-5xl font-black italic uppercase leading-[0.86] tracking-[-0.02em] text-[#0B0B0C] sm:text-7xl lg:text-8xl">
+            {title}
+          </h1>
+          <p className="mt-4 max-w-2xl border-l-4 border-[#AF0305] pl-4 text-sm font-medium leading-relaxed text-[#0B0B0C]/80 sm:text-base">
+            {subtitle}
+          </p>
         </div>
-        <h1 className="mt-3 font-display text-5xl font-black italic uppercase leading-[0.9] tracking-tight text-[#F3EFE6] sm:text-7xl">
-          {title}
-        </h1>
-        <p className="mt-4 max-w-2xl border-l-4 border-[#AF0305] pl-4 text-sm leading-relaxed text-[#A8A298] sm:text-base">
-          {subtitle}
-        </p>
+
+        <div className="hidden shrink-0 sm:block">
+          <StarburstSticker
+            topText="ENSIAS"
+            bottomText="3ACHT"
+            variant="black"
+            className="rotate-6"
+          />
+        </div>
       </div>
     </section>
   );

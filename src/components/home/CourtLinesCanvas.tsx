@@ -24,29 +24,33 @@ export function CourtLinesCanvas() {
       return;
     }
 
-    const ctx = gsap.context(() => {
-      paths.forEach((path) => {
-        const length = path.getTotalLength();
-        gsap.set(path, {
-          strokeDasharray: length,
-          strokeDashoffset: length,
+    try {
+      const ctx = gsap.context(() => {
+        paths.forEach((path) => {
+          const length = path.getTotalLength();
+          gsap.set(path, {
+            strokeDasharray: length,
+            strokeDashoffset: length,
+          });
         });
-      });
 
-      gsap.to(paths, {
-        strokeDashoffset: 0,
-        stagger: 0.14,
-        ease: "none",
-        scrollTrigger: {
-          trigger: "#hero-court-zone",
-          start: "top top",
-          end: "bottom+=420 top",
-          scrub: 0.7,
-        },
-      });
-    }, svgRef);
+        gsap.to(paths, {
+          strokeDashoffset: 0,
+          stagger: 0.14,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#hero-court-zone",
+            start: "top top",
+            end: "bottom+=420 top",
+            scrub: 0.7,
+          },
+        });
+      }, svgRef);
 
-    return () => ctx.revert();
+      return () => ctx.revert();
+    } catch {
+      // Fallback safely to static court lines if SVG geometry fails
+    }
   }, []);
 
   return (
