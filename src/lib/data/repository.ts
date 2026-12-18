@@ -1,4 +1,6 @@
 import type {
+  AdminRole,
+  AuditAction,
   ClubEvent,
   EventBadge,
   JoinRequest,
@@ -6,6 +8,7 @@ import type {
 } from "@/lib/types";
 import { createBrowserSupabase } from "@/lib/supabase/client";
 import {
+  appendDemoAuditLog,
   getInitialSeedState,
   readDemoStore,
   writeDemoStore,
@@ -22,7 +25,9 @@ export type ContentTable =
   | "gallery_albums"
   | "posters"
   | "sponsors"
-  | "school_teams";
+  | "school_teams"
+  | "team_players"
+  | "club_kits";
 
 export function isItemVisible(
   item: { is_published?: boolean; starts_at?: string | null; ends_at?: string | null },
@@ -123,6 +128,8 @@ export async function adminFetchAll(): Promise<DemoStoreState> {
     "posters",
     "sponsors",
     "school_teams",
+    "team_players",
+    "club_kits",
     "club_stats",
     "join_requests",
     "sponsor_inquiries",
@@ -141,6 +148,49 @@ export async function adminFetchAll(): Promise<DemoStoreState> {
   return next as unknown as DemoStoreState;
 }
 
+export async function logAdminAction(
+  entry: {
+    actor_email: string;
+    actor_name: string;
+    actor_role: AdminRole;
+    action: AuditAction;
+    target_table: string;
+    target_id: string;
+    target_label: string;
+    summary: string;
+  },
+  token?: string
+) {
+  const supabase = createBrowserSupabase();
+  if (supabase) {
+    try {
+      await fetch("/api/admin/audit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(entry),
+      });
+    } catch {
+      // Non-fatal if offline
+    }
+    return;
+  }
+  appendDemoAuditLog(entry);
+}
+
+function toReadableDbError(error: { message?: string; details?: string; hint?: string; code?: string }): Error {
+  const msg = error.message || "Supabase database error";
+  if (error.code === "42703" || error.code === "PGRST204") {
+    return new Error(
+      `${msg} — Re-run the latest supabase/schema.sql in Supabase SQL Editor to update table columns.`
+    );
+  }
+  const extra = [error.details, error.hint].filter(Boolean).join(" | ");
+  return new Error(extra ? `${msg} (${extra})` : msg);
+}
+
 export async function adminUpsertRecord<K extends keyof DemoStoreState>(
   table: K,
   record: DemoStoreState[K][number]
@@ -148,7 +198,21 @@ export async function adminUpsertRecord<K extends keyof DemoStoreState>(
   const supabase = createBrowserSupabase();
   if (supabase) {
     const { data, error } = await supabase.from(table).upsert(record).select().single();
-    if (error) throw error;
+    if (error) {
+      // Fallback for older schema if optional empty board contact fields weren't migrated yet
+      if (table === "board_members" && (error.code === "42703" || error.code === "PGRST204")) {
+        const rec = record as unknown as Record<string, unknown>;
+        if (!rec.email && !rec.linkedin_url) {
+          const rest = { ...rec };
+          delete rest.email;
+          delete rest.linkedin_url;
+          const retry = await supabase.from(table).upsert(rest).select().single();
+          if (!retry.error) return retry.data as DemoStoreState[K][number];
+          throw toReadableDbError(retry.error);
+        }
+      }
+      throw toReadableDbError(error);
+    }
     return data as DemoStoreState[K][number];
   }
 
@@ -175,7 +239,7 @@ export async function adminDeleteRecord<K extends keyof DemoStoreState>(
   const supabase = createBrowserSupabase();
   if (supabase) {
     const { error } = await supabase.from(table).delete().eq("id", id);
-    if (error) throw error;
+    if (error) throw toReadableDbError(error);
     return;
   }
 

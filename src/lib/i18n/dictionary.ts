@@ -12,13 +12,14 @@ export const UI_COPY = {
       more: "Plus",
       join: "Rejoindre ESC",
       hall: "Palmarès",
-      posters: "Affiches",
+      kits: "Les Tenues",
       gallery: "Galerie",
+      articles: "Articles",
       sponsors: "Sponsors",
       admin: "Admin",
     },
     hero: {
-      stamp: "DEPUIS 2020 • ENSIAS RABAT",
+      stamp: "DEPUIS 2020 • ENSIAS",
       tagline:
         "Le club sportif étudiant de l'ENSIAS. Un message suffit pour jouer, du sérieux pour gagner.",
       ctaPrimary: "Rejoindre le club",
@@ -122,7 +123,7 @@ export const UI_COPY = {
       takedown: "Retrait photo / Consentement",
       takedownBody:
         "Une photo vous concernant ne doit pas apparaître ici ? Écrivez-nous avec le lien ou la date de l'événement et nous la retirons immédiatement.",
-      signoff: "ENSIAS 3ACHT — L'Aigle veille sur le terrain.",
+      signoff: "ENSIAS T3ICH — L'Aigle veille sur le terrain.",
     },
   },
   en: {
@@ -136,13 +137,14 @@ export const UI_COPY = {
       more: "More",
       join: "Join ESC",
       hall: "Hall of Fame",
-      posters: "Posters",
+      kits: "Club Kits",
       gallery: "Gallery",
+      articles: "Articles",
       sponsors: "Sponsors",
       admin: "Admin",
     },
     hero: {
-      stamp: "SINCE 2020 • ENSIAS RABAT",
+      stamp: "SINCE 2020 • ENSIAS",
       tagline:
         "ENSIAS's student-run sports club. Send a message and you're in — warm energy, serious grit.",
       ctaPrimary: "Join the club",
@@ -246,7 +248,7 @@ export const UI_COPY = {
       takedown: "Photo Takedown / Consent",
       takedownBody:
         "Spot yourself in a photo you'd like removed? Send us the page link or event date and we'll take it down immediately.",
-      signoff: "ENSIAS 3ACHT — The Eagle owns the court.",
+      signoff: "ENSIAS T3ICH — The Eagle owns the court.",
     },
   },
 } as const;

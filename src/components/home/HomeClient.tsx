@@ -139,21 +139,28 @@ export function HomeClient({ initialData }: HomeClientProps) {
         />
 
         <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pb-10 sm:px-10 lg:px-14">
-          <p className="mb-4 text-xs font-semibold tracking-[0.18em] uppercase text-[#F3EFE6] sm:text-sm">
-            {pick(
-              "ENSIAS Sports Club · Rabat · Depuis 2020",
-              "ENSIAS Sports Club · Rabat · Since 2020"
-            )}
-          </p>
+          <div className="mb-4 flex items-center gap-3">
+            <img
+              src="/esc-logo.svg"
+              alt="ESC Eagle Emblem"
+              className="h-7 w-auto object-contain"
+            />
+            <p className="text-xs font-semibold tracking-[0.18em] uppercase text-[#F3EFE6] sm:text-sm">
+              {pick(
+                "ENSIAS Sports Club · Rabat · Depuis 2020",
+                "ENSIAS Sports Club · Rabat · Since 2020"
+              )}
+            </p>
+          </div>
 
           <h1 className="max-w-[900px] font-display text-[4.4rem] font-extrabold uppercase leading-[0.9] tracking-[-0.01em] text-[#F3EFE6] sm:text-[6.8rem] lg:text-[9.375rem]">
-            {pick("Ici, on joue.", "Here, we play.")}
+            {pick("On se retrouve dehors.", "Meet us outside.")}
           </h1>
 
           <p className="mt-5 mb-7 max-w-[540px] text-base leading-relaxed text-[#E6E1D6] sm:text-xl">
             {pick(
-              "Un message suffit pour rejoindre le terrain. Du sérieux pour gagner.",
-              "Send a message and you're on the court. Serious grit to win."
+              "Aucun prérequis, juste l'envie de jouer.",
+              "No prerequisites, just the desire to play."
             )}
           </p>
 
@@ -177,7 +184,7 @@ export function HomeClient({ initialData }: HomeClientProps) {
             {SPORTS_META.map((sp) => (
               <Link
                 key={sp.key}
-                href={`/play#${sp.key}`}
+                href={`/play/${sp.key}`}
                 className="transition-colors hover:text-[#AF0305]"
               >
                 {pick(sp.name_fr, sp.name_en)}
@@ -190,7 +197,7 @@ export function HomeClient({ initialData }: HomeClientProps) {
       {/* ================================================================= */}
       {/* 2. CURRENT EVENTS — Clean Editorial Schedule Feed                 */}
       {/* ================================================================= */}
-      <div id="hero-court-zone" className="relative">
+      <div id="hero-court-zone" className="relative overflow-hidden">
         <CourtLinesCanvas />
 
         <section
@@ -212,12 +219,20 @@ export function HomeClient({ initialData }: HomeClientProps) {
                 </h2>
               </div>
 
-              <Link
-                href="/this-week"
-                className="rounded-full border border-[#F3EFE6]/35 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[#F3EFE6] transition-colors hover:border-[#AF0305] hover:bg-[#AF0305]"
-              >
-                {t.events.seeWeek} →
-              </Link>
+              <div className="flex flex-wrap gap-2.5">
+                <Link
+                  href="/articles"
+                  className="rounded-full bg-[#AF0305] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#D61F22]"
+                >
+                  {pick("Tous les articles", "All articles")} →
+                </Link>
+                <Link
+                  href="/this-week"
+                  className="rounded-full border border-[#F3EFE6]/35 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[#F3EFE6] transition-colors hover:border-[#AF0305] hover:bg-[#AF0305]"
+                >
+                  {t.events.seeWeek} →
+                </Link>
+              </div>
             </div>
 
             {activeEvents.length === 0 ? (
@@ -230,23 +245,23 @@ export function HomeClient({ initialData }: HomeClientProps) {
                     badge === "live"
                       ? t.events.live
                       : badge === "today"
-                      ? t.events.today
-                      : t.events.soon;
+                        ? t.events.today
+                        : t.events.soon;
 
                   return (
-                    <article
+                    <Link
                       key={ev.id}
-                      className="grid items-center gap-4 py-5 transition-colors hover:bg-[#151517]/80 sm:grid-cols-12 sm:px-3"
+                      href={`/articles/${ev.id}`}
+                      className="group grid items-center gap-4 py-5 transition-colors hover:bg-[#151517]/80 sm:grid-cols-12 sm:px-3"
                     >
                       <div className="flex items-center gap-3 sm:col-span-3">
                         <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-display text-xs font-extrabold tracking-widest uppercase ${
-                            badge === "live"
-                              ? "bg-[#AF0305] text-white"
-                              : badge === "today"
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-display text-xs font-extrabold tracking-widest uppercase ${badge === "live"
+                            ? "bg-[#AF0305] text-white"
+                            : badge === "today"
                               ? "bg-[#F3EFE6] text-[#0B0B0C]"
                               : "border border-[#262523] text-[#A8A298]"
-                          }`}
+                            }`}
                         >
                           {badge === "live" && (
                             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
@@ -260,7 +275,7 @@ export function HomeClient({ initialData }: HomeClientProps) {
                       </div>
 
                       <div className="sm:col-span-5">
-                        <h3 className="font-display text-2xl font-bold uppercase text-[#F3EFE6]">
+                        <h3 className="font-display text-2xl font-bold uppercase text-[#F3EFE6] transition-colors group-hover:text-[#AF0305]">
                           {pick(ev.title_fr, ev.title_en)}
                         </h3>
                         <p className="mt-1 text-xs text-[#A8A298]">
@@ -278,8 +293,11 @@ export function HomeClient({ initialData }: HomeClientProps) {
                           <TriangleBullet className="h-2 w-2 text-[#AF0305]" />
                           {pick(ev.location_fr, ev.location_en)}
                         </span>
+                        <span className="mt-1.5 font-semibold uppercase tracking-wider text-[#AF0305]">
+                          {pick("Article & photos →", "Article & photos →")}
+                        </span>
                       </div>
-                    </article>
+                    </Link>
                   );
                 })}
               </div>
@@ -291,7 +309,7 @@ export function HomeClient({ initialData }: HomeClientProps) {
       {/* ================================================================= */}
       {/* 3. MATCH OF THE WEEK                                              */}
       {/* ================================================================= */}
-      <section aria-labelledby="heading-motw" className="border-t border-[#262523] bg-[#141416] py-16 sm:py-24">
+      <section aria-labelledby="heading-motw" className="relative z-10 border-t border-[#262523] bg-[#141416] py-16 sm:py-24">
         <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 sm:px-10 lg:grid-cols-12 lg:px-14">
           <div className="space-y-6 lg:col-span-7">
             <div className="flex flex-wrap items-center gap-3">
@@ -438,7 +456,7 @@ export function HomeClient({ initialData }: HomeClientProps) {
                   {pick("Rejoindre", "Join")}
                 </Link>
                 <Link
-                  href={`/play#${activeSportMeta.key}`}
+                  href={`/play/${activeSportMeta.key}`}
                   className="rounded-full border border-[#F3EFE6]/40 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#F3EFE6] hover:border-[#F3EFE6]"
                 >
                   {pick("Règles & détails", "Rules & details")}
@@ -453,18 +471,16 @@ export function HomeClient({ initialData }: HomeClientProps) {
               return (
                 <Link
                   key={sp.key}
-                  href={`/play#${sp.key}`}
+                  href={`/play/${sp.key}`}
                   onMouseEnter={() => setActiveSport(sp.key)}
                   onFocus={() => setActiveSport(sp.key)}
-                  className={`flex items-center justify-between gap-4 px-3 py-4 transition-colors sm:px-5 sm:py-5 ${
-                    isActive ? "bg-[#AF0305] text-white" : "text-[#F3EFE6] hover:bg-[#141416]"
-                  }`}
+                  className={`flex items-center justify-between gap-4 px-3 py-4 transition-colors sm:px-5 sm:py-5 ${isActive ? "bg-[#AF0305] text-white" : "text-[#F3EFE6] hover:bg-[#141416]"
+                    }`}
                 >
                   <div className="flex items-baseline gap-4">
                     <span
-                      className={`font-display text-base font-bold ${
-                        isActive ? "text-white" : "text-[#AF0305]"
-                      }`}
+                      className={`font-display text-base font-bold ${isActive ? "text-white" : "text-[#AF0305]"
+                        }`}
                     >
                       0{index + 1}
                     </span>
@@ -515,19 +531,21 @@ export function HomeClient({ initialData }: HomeClientProps) {
               ))}
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-3 text-xs font-medium">
-            {data.stats
-              .filter((st) => !st.is_real)
-              .map((st) => (
-                <span
-                  key={st.id}
-                  className="rounded-full border border-dashed border-[#0B0B0C]/35 px-4 py-1.5 text-[#0B0B0C]/75"
-                >
-                  <strong className="text-[#AF0305]">{st.value_display}</strong> —{" "}
-                  {pick(st.label_fr, st.label_en)}
-                </span>
-              ))}
-          </div>
+          {data.stats.some((st) => !st.is_real) && (
+            <div className="mt-5 flex flex-wrap gap-3 text-xs font-medium">
+              {data.stats
+                .filter((st) => !st.is_real)
+                .map((st) => (
+                  <span
+                    key={st.id}
+                    className="rounded-full border border-dashed border-[#0B0B0C]/35 px-4 py-1.5 text-[#0B0B0C]/75"
+                  >
+                    <strong className="text-[#AF0305]">{st.value_display}</strong> —{" "}
+                    {pick(st.label_fr, st.label_en)}
+                  </span>
+                ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -557,33 +575,85 @@ export function HomeClient({ initialData }: HomeClientProps) {
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-5 md:grid-cols-12">
-            <div className="overflow-hidden rounded-2xl border border-[#262523] md:col-span-7">
-              <img
-                src="/images/ensias-courts.jpg"
-                alt="ENSIAS outdoor courts"
-                loading="lazy"
-                className="h-full min-h-[260px] w-full object-cover"
+          {/* Asymmetric 5-photo sports-poster collage with paper/red cutouts */}
+          <div className="mt-12 grid gap-6 md:grid-cols-12 md:items-center">
+            {/* Lead Hero Photo + Red Cutout */}
+            <div className="relative md:col-span-6 lg:col-span-5">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-2 -rotate-2 bg-[#AF0305]"
               />
+              <div className="relative overflow-hidden border-2 border-[#0B0B0C] bg-[#141416] -rotate-1">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-2 left-8 z-20 h-5 w-20 -rotate-3 bg-[#F3EFE6]/85 opacity-80"
+                />
+                <img
+                  src={`/images/Pictures/${encodeURIComponent("926d3674-459d-40a8-9885-ca6af9c4cd0a (1).jpg")}`}
+                  alt={pick("Match sur le terrain extérieur ENSIAS", "Match on the ENSIAS outdoor court")}
+                  loading="lazy"
+                  className="h-[320px] w-full object-cover sm:h-[400px]"
+                />
+                <div className="flex items-center justify-between border-t border-[#262523] bg-[#0B0B0C] px-4 py-2.5">
+                  <span className="font-display text-xs font-black tracking-[0.2em] uppercase text-[#AF0305]">
+                    ENSIAS COURTS • RABAT
+                  </span>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#A8A298]">
+                    {pick("Terrain toujours actif", "Always live")}
+                  </span>
+                </div>
+              </div>
             </div>
-            <div className="grid gap-5 md:col-span-5">
-              {data.albums.slice(0, 2).map((alb) => (
-                <Link
-                  key={alb.id}
-                  href="/gallery"
-                  className="flex flex-col justify-between rounded-2xl border border-[#262523] bg-[#141416] p-6 transition-colors hover:border-[#AF0305]"
-                >
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#AF0305]">
-                    {alb.event_date} • {getSportLabel(alb.sport, locale)}
-                  </span>
-                  <div className="mt-3 font-display text-2xl font-bold uppercase text-[#F3EFE6]">
-                    {pick(alb.title_fr, alb.title_en)}
-                  </div>
-                  <span className="mt-3 text-xs text-[#A8A298]">
-                    {alb.photos.length} {pick("photos (à remplacer)", "photos (placeholders)")} →
-                  </span>
-                </Link>
-              ))}
+
+            {/* Right 4-Photo Staggered 2x2 Grid */}
+            <div className="grid grid-cols-2 gap-5 sm:gap-6 md:col-span-6 lg:col-span-7">
+              <div className="relative mt-2 rotate-1">
+                <div aria-hidden="true" className="absolute -inset-1.5 rotate-2 bg-[#F3EFE6]" />
+                <div className="relative overflow-hidden border-2 border-[#0B0B0C] bg-[#141416]">
+                  <img
+                    src={`/images/Pictures/${encodeURIComponent("bb017708-cb0b-402e-8011-5a8391cac917.JPG")}`}
+                    alt={pick("Esprit d'équipe ESC", "ESC squad spirit")}
+                    loading="lazy"
+                    className="h-44 w-full object-cover sm:h-52"
+                  />
+                </div>
+              </div>
+
+              <div className="relative -mt-1 -rotate-2">
+                <div aria-hidden="true" className="absolute -inset-1.5 -rotate-2 bg-[#AF0305]" />
+                <div className="relative overflow-hidden border-2 border-[#0B0B0C] bg-[#141416]">
+                  <img
+                    src={`/images/Pictures/${encodeURIComponent("37ea8a2d-6aab-4d85-8dab-7296c4091246.jpg")}`}
+                    alt={pick("Rencontre campus ESC", "ESC campus fixture")}
+                    loading="lazy"
+                    className="h-44 w-full object-cover sm:h-52"
+                  />
+                </div>
+              </div>
+
+              <div className="relative -rotate-1">
+                <div aria-hidden="true" className="absolute -inset-1.5 rotate-1 bg-[#262523]" />
+                <div className="relative overflow-hidden border-2 border-[#F3EFE6]/30 bg-[#141416]">
+                  <img
+                    src={`/images/Pictures/${encodeURIComponent("4116c36a-3004-4df0-92e6-74d5ab15a427.jpg")}`}
+                    alt={pick("Moments ESC", "ESC moments")}
+                    loading="lazy"
+                    className="h-44 w-full object-cover sm:h-52"
+                  />
+                </div>
+              </div>
+
+              <div className="relative mt-2 rotate-2">
+                <div aria-hidden="true" className="absolute -inset-1.5 -rotate-2 bg-[#F3EFE6]/90" />
+                <div className="relative overflow-hidden border-2 border-[#0B0B0C] bg-[#141416]">
+                  <img
+                    src={`/images/Pictures/${encodeURIComponent("6be06d6a-8069-46d9-8906-088fe14e87ef.jpg")}`}
+                    alt={pick("Vie du club ENSIAS", "ENSIAS club life")}
+                    loading="lazy"
+                    className="h-44 w-full object-cover sm:h-52"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>

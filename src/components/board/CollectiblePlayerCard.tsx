@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { useState, type KeyboardEvent, type MouseEvent } from "react";
 import type { BoardMember } from "@/lib/types";
+import { CLUB_LINKS, toMailtoHref } from "@/lib/club-links";
 import { useLanguage } from "@/lib/i18n/context";
 import { getSportLabel } from "@/lib/i18n/dictionary";
 import { EagleMark, SportMark, TriangleBullet } from "@/components/ui/Marks";
@@ -11,7 +12,7 @@ export function CollectiblePlayerCard({ member }: { member: BoardMember }) {
   const [flipped, setFlipped] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
-  const handleMouseMove = (e: MouseEvent<HTMLButtonElement>) => {
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
@@ -23,6 +24,13 @@ export function CollectiblePlayerCard({ member }: { member: BoardMember }) {
     setTilt({ rx: 0, ry: 0 });
   };
 
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      setFlipped((f) => !f);
+    }
+  };
+
   const statRows = [
     { label: t.board.stats.stamina, val: member.stats.stamina },
     { label: t.board.stats.organization, val: member.stats.organization },
@@ -30,16 +38,21 @@ export function CollectiblePlayerCard({ member }: { member: BoardMember }) {
     { label: t.board.stats.trashTalk, val: member.stats.trashTalk },
   ];
 
+  const memberEmail = member.email || CLUB_LINKS.clubEmail;
+  const memberLinkedIn = member.linkedin_url || CLUB_LINKS.linkedin;
+
   return (
     <div className="perspective-1000 w-full">
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         onClick={() => setFlipped((f) => !f)}
+        onKeyDown={handleKeyDown}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         aria-pressed={flipped}
         aria-label={`${member.name} — ${t.board.flipHint}`}
-        className="group relative block h-[420px] w-full text-left focus-visible:outline-none"
+        className="group relative block h-[420px] w-full cursor-pointer text-left focus-visible:outline-none"
       >
         <div
           className="preserve-3d relative h-full w-full transition-transform duration-500 ease-out"
@@ -134,7 +147,7 @@ export function CollectiblePlayerCard({ member }: { member: BoardMember }) {
             <div>
               <div className="flex items-center justify-between border-b border-[#262523] pb-2.5">
                 <span className="font-display text-xs font-extrabold tracking-[0.22em] uppercase text-[#AF0305]">
-                  ENSIAS 3ACHT • {member.promo}
+                  ENSIAS T3ICH • {member.promo}
                 </span>
                 <EagleMark className="h-6 w-7" />
               </div>
@@ -146,15 +159,15 @@ export function CollectiblePlayerCard({ member }: { member: BoardMember }) {
                 {pick(member.role_fr, member.role_en)}
               </p>
 
-              <blockquote className="mt-4 border-l-2 border-[#AF0305] pl-3 text-sm italic leading-relaxed text-[#F3EFE6]/90">
+              <blockquote className="mt-3 border-l-2 border-[#AF0305] pl-3 text-sm italic leading-relaxed text-[#F3EFE6]/90">
                 “{pick(member.fun_line_fr, member.fun_line_en)}”
               </blockquote>
             </div>
 
-            {/* Detailed Stat Bars */}
-            <div className="space-y-2 border-t border-[#262523] pt-3">
+            {/* Detailed Stat Bars + Member Contact Links */}
+            <div className="space-y-1.5 border-t border-[#262523] pt-2.5">
               {statRows.map((st) => (
-                <div key={st.label} className="space-y-1">
+                <div key={st.label} className="space-y-0.5">
                   <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider">
                     <span className="text-[#A8A298]">{st.label}</span>
                     <span className="font-display text-sm font-bold text-[#F3EFE6]">{st.val}</span>
@@ -168,17 +181,34 @@ export function CollectiblePlayerCard({ member }: { member: BoardMember }) {
                 </div>
               ))}
 
-              <div className="flex items-center justify-between pt-2 text-[10px] uppercase tracking-widest text-[#A8A298]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-[10px] uppercase tracking-widest text-[#A8A298]">
+                <div className="flex items-center gap-2">
+                  <a
+                    href={toMailtoHref(memberEmail)}
+                    onClick={(e) => e.stopPropagation()}
+                    className="border border-[#262523] bg-[#151517] px-2 py-0.5 font-bold text-[#F3EFE6] hover:border-[#AF0305]"
+                  >
+                    Email
+                  </a>
+                  <a
+                    href={memberLinkedIn}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="border border-[#AF0305]/60 bg-[#AF0305]/15 px-2 py-0.5 font-bold text-[#F3EFE6] hover:bg-[#AF0305]"
+                  >
+                    LinkedIn ↗
+                  </a>
+                </div>
                 <span className="flex items-center gap-1">
                   <TriangleBullet className="h-2 w-2 text-[#AF0305]" />
-                  {getSportLabel(member.fav_sport, locale)}
+                  {t.board.flipHint} ↻
                 </span>
-                <span>{t.board.flipHint} ↻</span>
               </div>
             </div>
           </div>
         </div>
-      </button>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type {
   BoardMember,
   ClubEvent,
+  ClubKit,
   ClubStat,
   GalleryAlbum,
   HallOfFameEntry,
@@ -9,6 +10,7 @@ import type {
   PosterItem,
   SchoolTeam,
   SponsorItem,
+  TeamPlayer,
   WeeklySlot,
 } from "@/lib/types";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -90,6 +92,30 @@ export async function getPublicHomeData() {
 export const getPublicEvents = () =>
   fetchPublicTable<ClubEvent>("club_events", { column: "starts_at", ascending: true }, true);
 
+export async function getPublicEventById(id: string): Promise<ClubEvent | null> {
+  const seedMatch =
+    getInitialSeedState().club_events.find((e) => e.id === id) ?? null;
+
+  if (!isSupabaseConfigured()) {
+    return seedMatch;
+  }
+
+  try {
+    const supabase = await createServerSupabase();
+    if (!supabase) return seedMatch;
+    const { data, error } = await supabase
+      .from("club_events")
+      .select("*")
+      .eq("id", id)
+      .eq("is_published", true)
+      .maybeSingle();
+    if (error || !data) return seedMatch;
+    return data as ClubEvent;
+  } catch {
+    return seedMatch;
+  }
+}
+
 export const getPublicWeeklySlots = () =>
   fetchPublicTable<WeeklySlot>("weekly_slots", { column: "day_of_week", ascending: true });
 
@@ -113,3 +139,9 @@ export const getPublicSponsors = () =>
 
 export const getPublicSchoolTeams = () =>
   fetchPublicTable<SchoolTeam>("school_teams");
+
+export const getPublicTeamPlayers = () =>
+  fetchPublicTable<TeamPlayer>("team_players", { column: "sort_order", ascending: true });
+
+export const getPublicClubKits = () =>
+  fetchPublicTable<ClubKit>("club_kits", { column: "season_year", ascending: false });

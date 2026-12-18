@@ -18,6 +18,10 @@ export interface ClubEvent {
   title_en: string;
   description_fr: string;
   description_en: string;
+  article_fr?: string;
+  article_en?: string;
+  article_photos?: string[];
+  author_name?: string;
   sport: SportKey | "all";
   location_fr: string;
   location_en: string;
@@ -110,6 +114,8 @@ export interface BoardMember {
     trashTalk: number;
   };
   photo_url: string | null;
+  email?: string | null;
+  linkedin_url?: string | null;
   starts_at: string | null;
   ends_at: string | null;
   sort_order: number;
@@ -198,6 +204,56 @@ export interface SchoolTeam {
   is_placeholder?: boolean;
 }
 
+export interface PlayerAbilityStat {
+  label_fr: string;
+  label_en: string;
+  value: number; // 1 to 5
+}
+
+export interface TeamPlayer {
+  id: string;
+  name: string;
+  sport: SportKey;
+  gender: "boys" | "girls";
+  promo: "1A" | "2A" | "3A";
+  jersey_number: string;
+  position_fr: string;
+  position_en: string;
+  bio_fr: string;
+  bio_en: string;
+  concern_fr: string;
+  concern_en: string;
+  signature_move_fr: string;
+  signature_move_en: string;
+  accent_color: string;
+  photo_url: string | null;
+  ability_stats: PlayerAbilityStat[];
+  sort_order: number;
+  starts_at: string | null;
+  ends_at: string | null;
+  is_published: boolean;
+  is_placeholder?: boolean;
+}
+
+export interface ClubKit {
+  id: string;
+  season_year: string;
+  title_fr: string;
+  title_en: string;
+  kit_type: "home" | "away" | "training" | "special";
+  sport: SportKey | "all";
+  description_fr: string;
+  description_en: string;
+  primary_color: string;
+  secondary_color: string;
+  image_url: string | null;
+  back_image_url?: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  is_published: boolean;
+  is_placeholder?: boolean;
+}
+
 export interface JoinRequest {
   id: string;
   full_name: string;
@@ -220,9 +276,42 @@ export interface SponsorInquiry {
   created_at: string;
 }
 
-export type AdminRole = "admin" | "editor";
+export type AdminRole = "super_admin" | "admin" | "editor";
 
 export interface AdminUser {
   email: string;
   role: AdminRole;
+}
+
+export interface StaffProfile {
+  email: string;
+  role: AdminRole;
+  display_name: string;
+  title: string;
+  avatar_url: string | null;
+  last_seen_at: string | null;
+  created_by: string | null;
+  created_at: string;
+}
+
+export type AuditAction =
+  | "create"
+  | "update"
+  | "delete"
+  | "login"
+  | "user_created"
+  | "user_removed"
+  | "profile_update";
+
+export interface AuditLogEntry {
+  id: string;
+  actor_email: string;
+  actor_name: string;
+  actor_role: AdminRole;
+  action: AuditAction;
+  target_table: string;
+  target_id: string;
+  target_label: string;
+  summary: string;
+  created_at: string;
 }

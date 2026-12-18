@@ -43,30 +43,40 @@ export default function CampusMapPage() {
                 />
 
                 {/* Main ENSIAS Buildings silhouette */}
-                <rect x="65" y="60" width="210" height="90" stroke="#262523" strokeWidth="2" fill="#151517" />
-                <text x="90" y="110" fill="#A8A298" fontSize="14" fontFamily="sans-serif" letterSpacing="3">
+                <rect x="45" y="45" width="170" height="80" stroke="#262523" strokeWidth="2" fill="#151517" />
+                <text x="68" y="90" fill="#A8A298" fontSize="13" fontFamily="sans-serif" letterSpacing="3">
                   BLOC ENSIAS
                 </text>
 
-                {/* Outdoor Court (Basketball / Volleyball) */}
-                <rect x="130" y="190" width="210" height="130" stroke="#AF0305" strokeWidth="2.5" fill="#151517" />
-                <line x1="235" y1="190" x2="235" y2="320" stroke="#F3EFE6" strokeOpacity="0.25" strokeWidth="1.5" />
-                <circle cx="235" cy="255" r="28" stroke="#F3EFE6" strokeOpacity="0.25" strokeWidth="1.5" />
+                {/* 01: Terrain Volleyball */}
+                <rect x="90" y="185" width="180" height="135" stroke="#AF0305" strokeWidth="2.5" fill="#151517" />
+                <line x1="180" y1="185" x2="180" y2="320" stroke="#F3EFE6" strokeOpacity="0.3" strokeDasharray="5 4" strokeWidth="2" />
+                <text x="115" y="210" fill="#A8A298" fontSize="11" fontFamily="sans-serif" letterSpacing="2">
+                  VOLLEYBALL
+                </text>
 
-                {/* Campus Football Pitch */}
-                <rect x="420" y="90" width="300" height="185" stroke="#262523" strokeWidth="2.5" fill="#151517" />
-                <line x1="570" y1="90" x2="570" y2="275" stroke="#F3EFE6" strokeOpacity="0.2" strokeWidth="1.5" />
-                <circle cx="570" cy="182" r="34" stroke="#F3EFE6" strokeOpacity="0.2" strokeWidth="1.5" />
+                {/* 02: Terrain Basketball */}
+                <rect x="295" y="85" width="190" height="145" stroke="#AF0305" strokeWidth="2.5" fill="#151517" />
+                <line x1="390" y1="85" x2="390" y2="230" stroke="#F3EFE6" strokeOpacity="0.25" strokeWidth="1.5" />
+                <circle cx="390" cy="157" r="26" stroke="#F3EFE6" strokeOpacity="0.25" strokeWidth="1.5" />
 
-                {/* Student Hall / Foyer */}
-                <rect x="270" y="360" width="210" height="115" stroke="#262523" strokeWidth="2" fill="#151517" />
+                {/* 03: Terrain Football */}
+                <rect x="515" y="85" width="230" height="165" stroke="#262523" strokeWidth="2.5" fill="#151517" />
+                <line x1="630" y1="85" x2="630" y2="250" stroke="#F3EFE6" strokeOpacity="0.2" strokeWidth="1.5" />
+                <circle cx="630" cy="167" r="30" stroke="#F3EFE6" strokeOpacity="0.2" strokeWidth="1.5" />
 
-                {/* Badminton Zone */}
-                <rect x="530" y="335" width="175" height="125" stroke="#262523" strokeWidth="2" fill="#151517" />
-                <line x1="617" y1="335" x2="617" y2="460" stroke="#F3EFE6" strokeOpacity="0.2" strokeDasharray="4 4" />
+                {/* 04: Terrain Extérieur (Badminton) */}
+                <rect x="495" y="305" width="230" height="135" stroke="#262523" strokeWidth="2" fill="#151517" />
+                <line x1="610" y1="305" x2="610" y2="440" stroke="#F3EFE6" strokeOpacity="0.25" strokeDasharray="4 4" strokeWidth="1.5" />
+                <text x="530" y="330" fill="#A8A298" fontSize="11" fontFamily="sans-serif" letterSpacing="2">
+                  EXTÉRIEUR • BADMINTON
+                </text>
 
-                {/* Esports Room */}
-                <rect x="70" y="370" width="150" height="100" stroke="#262523" strokeWidth="2" fill="#151517" />
+                {/* 05: Foyer ENSIAS (Ping-Pong, Chess, E-games, Billard) */}
+                <rect x="145" y="355" width="285" height="125" stroke="#AF0305" strokeWidth="2" fill="#151517" />
+                <text x="170" y="382" fill="#F3EFE6" fontSize="12" fontFamily="sans-serif" letterSpacing="2">
+                  FOYER • PING-PONG / CHESS / E-GAMES
+                </text>
               </svg>
 
               {/* Clickable Hotspots */}

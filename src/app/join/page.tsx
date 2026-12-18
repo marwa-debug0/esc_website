@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import type { SportKey } from "@/lib/types";
 import { SPORTS_META } from "@/data/seed";
 import { useLanguage } from "@/lib/i18n/context";
+import { CLUB_LINKS } from "@/lib/club-links";
 import { submitJoinRequest } from "@/lib/data/repository";
 import { PageHero } from "@/components/ui/PageHero";
 import { TriangleBullet } from "@/components/ui/Marks";
@@ -26,9 +27,9 @@ function JoinFormContent() {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
 
-  const igUrl =
-    process.env.NEXT_PUBLIC_CLUB_INSTAGRAM || "https://www.instagram.com/ensias_sports_club/";
-  const waUrl = process.env.NEXT_PUBLIC_CLUB_WHATSAPP || "https://wa.me/212600000000";
+  const igUrl = CLUB_LINKS.instagram;
+  const waUrl = CLUB_LINKS.whatsapp;
+  const liUrl = CLUB_LINKS.linkedin;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -96,6 +97,16 @@ function JoinFormContent() {
                 className="flex w-full items-center justify-between border border-[#262523] bg-[#0B0B0C] px-4 py-3 font-display text-sm font-bold uppercase tracking-wider text-[#F3EFE6] hover:border-[#AF0305]"
               >
                 <span>WhatsApp ESC (PLACEHOLDER)</span>
+                <TriangleBullet className="h-2.5 w-2.5 rotate-90 text-[#AF0305]" />
+              </a>
+
+              <a
+                href={liUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-between border border-[#262523] bg-[#0B0B0C] px-4 py-3 font-display text-sm font-bold uppercase tracking-wider text-[#F3EFE6] hover:border-[#AF0305]"
+              >
+                <span>LinkedIn ENSIAS Sports Club</span>
                 <TriangleBullet className="h-2.5 w-2.5 rotate-90 text-[#AF0305]" />
               </a>
             </div>
@@ -252,7 +263,7 @@ export default function JoinPage() {
           "Ambiance chaleureuse sur le campus, engagement sérieux en match. Envoie un message et viens jouer dès cette semaine.",
           "Warm welcome on campus, serious grit on matchday. Send a message and come play this week."
         )}
-        stamp="ENSIAS 3ACHT"
+        stamp="ENSIAS T3ICH"
       />
       <Suspense fallback={<div className="p-10 text-center text-sm text-[#A8A298]">Loading...</div>}>
         <JoinFormContent />

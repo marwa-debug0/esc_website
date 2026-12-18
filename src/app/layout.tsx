@@ -22,7 +22,7 @@ const ibmPlexSans = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "ENSIAS Sports Club (ESC) — ENSIAS 3ACHT",
+  title: "ENSIAS Sports Club (ESC) — ENSIAS T3ICH",
   description:
     "Club sportif étudiant de l'ENSIAS à Rabat, fondé en 2020. 8 disciplines, équipes école et terrain extérieur toujours vivant.",
 };

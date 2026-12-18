@@ -1,0 +1,180 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import type { ClubEvent } from "@/lib/types";
+import { useLanguage } from "@/lib/i18n/context";
+import { getSportLabel } from "@/lib/i18n/dictionary";
+import { computeEventBadge } from "@/lib/data/repository";
+import { readDemoStore } from "@/lib/data/demo-store";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { SportMark, TornCutoutPhoto, TriangleBullet } from "@/components/ui/Marks";
+
+export function ArticleDetailClient({
+  eventId,
+  initialEvent,
+}: {
+  eventId: string;
+  initialEvent: ClubEvent | null;
+}) {
+  const { locale, pick } = useLanguage();
+  const [event, setEvent] = useState<ClubEvent | null>(initialEvent);
+
+  useEffect(() => {
+    if (isSupabaseConfigured()) return;
+    const demo = readDemoStore();
+    const found = demo.club_events.find((e) => e.id === eventId);
+    if (found) setEvent(found);
+  }, [eventId]);
+
+  if (!event) {
+    return (
+      <section className="mx-auto max-w-3xl px-4 py-20 text-center">
+        <h1 className="font-display text-4xl font-black uppercase text-[#F3EFE6]">
+          {pick("Article introuvable", "Article not found")}
+        </h1>
+        <Link
+          href="/articles"
+          className="mt-6 inline-block rounded-full bg-[#AF0305] px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white"
+        >
+          {pick("← Retour aux articles", "← Back to articles")}
+        </Link>
+      </section>
+    );
+  }
+
+  const badge = computeEventBadge(event);
+  const articleBody = pick(
+    event.article_fr || event.description_fr,
+    event.article_en || event.description_en
+  );
+
+  // Combine cover + extra editor-uploaded photos without duplicates
+  const allPhotos = Array.from(
+    new Set(
+      [event.image_url, ...(event.article_photos || [])].filter(
+        (u): u is string => Boolean(u && u.trim())
+      )
+    )
+  );
+
+  const formattedDate = event.starts_at
+    ? new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-US", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(event.starts_at))
+    : "";
+
+  return (
+    <article className="bg-[#0B0B0C] pb-20">
+      {/* Top Editorial Header */}
+      <header className="border-b border-[#262523] bg-[#141416] pt-12 pb-10">
+        <div className="mx-auto max-w-4xl px-5 sm:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link
+              href="/articles"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#A8A298] hover:text-[#F3EFE6]"
+            >
+              ← {pick("Tous les articles", "All articles")}
+            </Link>
+            <Link
+              href="/admin"
+              className="rounded-full border border-[#262523] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#AF0305] hover:border-[#AF0305]"
+            >
+              {pick("Modifier dans /admin", "Edit in /admin")}
+            </Link>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <span className="rounded-full bg-[#AF0305] px-3 py-0.5 font-display text-xs font-black uppercase tracking-widest text-white">
+              {badge.toUpperCase()}
+            </span>
+            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#F3EFE6]">
+              <SportMark sport={event.sport} className="h-4 w-4 text-[#AF0305]" />
+              {getSportLabel(event.sport, locale)}
+            </span>
+            <span className="text-xs text-[#A8A298]">•</span>
+            <span className="text-xs text-[#A8A298]">
+              {pick(event.location_fr, event.location_en)}
+            </span>
+          </div>
+
+          <h1 className="mt-4 font-display text-4xl font-extrabold uppercase leading-[0.94] text-[#F3EFE6] sm:text-6xl">
+            {pick(event.title_fr, event.title_en)}
+          </h1>
+
+          <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-[#A8A298]">
+            {formattedDate && <span>{formattedDate}</span>}
+            {event.author_name && (
+              <span className="flex items-center gap-1.5 font-semibold text-[#F3EFE6]">
+                <TriangleBullet className="h-2 w-2 text-[#AF0305]" />
+                {pick("Par", "By")} {event.author_name}
+              </span>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Main Article Body + Photos */}
+      <div className="mx-auto max-w-4xl px-5 pt-10 sm:px-8 space-y-12">
+        {allPhotos[0] && (
+          <div className="overflow-hidden rounded-2xl border border-[#262523]">
+            <img
+              src={allPhotos[0]}
+              alt={pick(event.title_fr, event.title_en)}
+              className="max-h-[480px] w-full object-cover"
+            />
+          </div>
+        )}
+
+        <div className="space-y-4">
+          <p className="border-l-4 border-[#AF0305] pl-4 text-lg font-medium leading-relaxed text-[#F3EFE6]">
+            {pick(event.description_fr, event.description_en)}
+          </p>
+
+          <div className="whitespace-pre-line text-base leading-relaxed text-[#E6E1D6]/90">
+            {articleBody}
+          </div>
+        </div>
+
+        {/* Photo Gallery for this Event */}
+        <section aria-labelledby="heading-event-photos" className="border-t border-[#262523] pt-10">
+          <h2
+            id="heading-event-photos"
+            className="flex items-center gap-2 font-display text-3xl font-extrabold uppercase text-[#F3EFE6]"
+          >
+            <TriangleBullet className="h-3 w-3 text-[#AF0305]" />
+            {pick("Photos de l'événement", "Event Photos")} ({allPhotos.length})
+          </h2>
+
+          {allPhotos.length === 0 ? (
+            <div className="mt-6 max-w-md">
+              <TornCutoutPhoto
+                imageUrl={null}
+                alt={pick(event.title_fr, event.title_en)}
+                label={pick("Ajoutez des photos depuis /admin", "Add photos from /admin")}
+              />
+            </div>
+          ) : (
+            <div className="mt-6 grid gap-6 sm:grid-cols-2">
+              {allPhotos.map((url, idx) => (
+                <div key={`${url.slice(0, 24)}-${idx}`} className="overflow-hidden rounded-xl border border-[#262523] bg-[#141416]">
+                  <img
+                    src={url}
+                    alt={`${pick(event.title_fr, event.title_en)} — ${idx + 1}`}
+                    loading="lazy"
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </article>
+  );
+}

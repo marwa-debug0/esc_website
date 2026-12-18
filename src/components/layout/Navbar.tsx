@@ -23,9 +23,10 @@ export function Navbar() {
 
   const drawerLinks = [
     ...centerLinks,
+    { href: "/articles", label: t.nav.articles },
+    { href: "/kits", label: t.nav.kits },
     { href: "/hall-of-fame", label: t.nav.hall },
     { href: "/map", label: t.nav.map },
-    { href: "/posters", label: t.nav.posters },
     { href: "/gallery", label: t.nav.gallery },
     { href: "/sponsors", label: t.nav.sponsors },
     { href: "/admin", label: t.nav.admin },
@@ -40,16 +41,22 @@ export function Navbar() {
       }
     >
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-6 sm:px-10 lg:px-14">
-        {/* Left: Brand Mark matching Main.dc.html */}
+        {/* Left: Official ESC Logo */}
         <Link
           href="/"
           onClick={() => setMenuOpen(false)}
-          className="flex items-center gap-2.5 font-display text-[28px] font-extrabold tracking-[0.04em] text-[#F3EFE6]"
+          className="group inline-flex shrink-0 items-center gap-2.5 rounded-full border border-[#F3EFE6]/15 bg-[#0B0B0C]/70 py-1.5 pr-4 pl-2 backdrop-blur-md shadow-[0_6px_20px_rgba(0,0,0,0.5)] transition-colors hover:border-[#F3EFE6]/40"
         >
-          <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
-            <polygon points="13,1 25,21 1,21" fill="#AF0305" />
-          </svg>
-          <span>ESC</span>
+          <img
+            src="/esc-logo.svg"
+            alt="ENSIAS Sports Club"
+            className="h-7 w-auto object-contain sm:h-8"
+          />
+          <span className="flex flex-col leading-none">
+            <span className="whitespace-nowrap font-sans text-[13px] font-semibold tracking-[0.06em] uppercase text-[#F3EFE6] sm:text-[14px]">
+              ENSIAS Sports Club
+            </span>
+          </span>
         </Link>
 
         {/* Center: Clean Horizontal Nav */}

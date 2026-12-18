@@ -177,7 +177,7 @@ export function StarburstSticker({
 }
 
 export function CircularSeal({
-  ringText = "ENSIAS 3ACHT • SINCE 2020 • ",
+  ringText = "ENSIAS T3ICH • SINCE 2020 • ",
   className = "",
 }: {
   ringText?: string;
@@ -438,8 +438,8 @@ export function TornCutoutPhoto({
     clipVariant === "a"
       ? "clip-torn-a"
       : clipVariant === "b"
-      ? "clip-torn-b"
-      : "clip-torn-c";
+        ? "clip-torn-b"
+        : "clip-torn-c";
 
   const backingColor = backing === "red" ? "bg-[#AF0305]" : "bg-[#F3EFE6]";
 

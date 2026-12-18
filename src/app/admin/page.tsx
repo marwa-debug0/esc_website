@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import type { AdminRole } from "@/lib/types";
-import { SPORTS_META } from "@/data/seed";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import type { AdminRole, AuditLogEntry, StaffProfile } from "@/lib/types";
+import { DEFAULT_VOLLEY_ABILITIES, SPORTS_META } from "@/data/seed";
 import { useLanguage } from "@/lib/i18n/context";
 import { createBrowserSupabase } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -10,9 +10,21 @@ import {
   adminDeleteRecord,
   adminFetchAll,
   adminUpsertRecord,
+  logAdminAction,
 } from "@/lib/data/repository";
-import { getInitialSeedState, type DemoStoreState } from "@/lib/data/demo-store";
+import {
+  getInitialSeedState,
+  pruneTwoMonthLogs,
+  readDemoStore,
+  writeDemoStore,
+  type DemoStoreState,
+} from "@/lib/data/demo-store";
 import { AdminEditorPanel, type AdminFieldDef } from "@/components/admin/AdminEditorPanel";
+import {
+  ActivityLogPanel,
+  MyProfilePanel,
+  TeamAccessPanel,
+} from "@/components/admin/AdminTeamAuditPanels";
 import { TriangleBullet } from "@/components/ui/Marks";
 
 type AdminTab =
@@ -20,12 +32,18 @@ type AdminTab =
   | "weekly_slots"
   | "match_of_week"
   | "match_results"
+  | "team_players"
+  | "club_kits"
   | "board_members"
   | "hall_of_fame"
   | "gallery_albums"
-  | "posters"
   | "sponsors"
-  | "inbox";
+  | "inbox"
+  | "profile"
+  | "team_access"
+  | "activity_log";
+
+type ContentTab = Exclude<AdminTab, "inbox" | "profile" | "team_access" | "activity_log">;
 
 const SPORT_OPTIONS = [
   ...SPORTS_META.map((s) => ({ value: s.key, label: s.name_en })),
@@ -38,6 +56,9 @@ export default function AdminPage() {
 
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [role, setRole] = useState<AdminRole | null>(null);
+  const [currentProfile, setCurrentProfile] = useState<StaffProfile | null>(null);
+  const [staffList, setStaffList] = useState<StaffProfile[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [authError, setAuthError] = useState("");
   const [emailInput, setEmailInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
@@ -48,6 +69,74 @@ export default function AdminPage() {
   const [editing, setEditing] = useState<Record<string, unknown> | null>(null);
   const [notice, setNotice] = useState("");
 
+  const getSupabaseAuthHeaders = useCallback(async (): Promise<Record<string, string>> => {
+    if (!supabaseReady) return {};
+    const supabase = createBrowserSupabase();
+    if (!supabase) return {};
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }, [supabaseReady]);
+
+  const loadAdminMeta = useCallback(
+    async (activeEmail: string, activeRole: AdminRole) => {
+      if (!supabaseReady) {
+        const demo = readDemoStore();
+        const cleanedLogs = pruneTwoMonthLogs(demo.audit_logs);
+        if (cleanedLogs.length !== demo.audit_logs.length) {
+          writeDemoStore({ ...demo, audit_logs: cleanedLogs });
+        }
+        const me =
+          demo.staff_profiles.find(
+            (s) => s.email.toLowerCase() === activeEmail.toLowerCase()
+          ) ?? null;
+        if (me) {
+          setCurrentProfile({
+            email: me.email,
+            role: me.role,
+            display_name: me.display_name,
+            title: me.title,
+            avatar_url: me.avatar_url,
+            last_seen_at: me.last_seen_at,
+            created_by: me.created_by,
+            created_at: me.created_at,
+          });
+        }
+        setStaffList(
+          demo.staff_profiles.map((s) => ({
+            email: s.email,
+            role: s.role,
+            display_name: s.display_name,
+            title: s.title,
+            avatar_url: s.avatar_url,
+            last_seen_at: s.last_seen_at,
+            created_by: s.created_by,
+            created_at: s.created_at,
+          }))
+        );
+        setAuditLogs(cleanedLogs);
+        return;
+      }
+
+      const headers = await getSupabaseAuthHeaders();
+      const staffRes = await fetch("/api/admin/staff", { headers });
+      if (staffRes.ok) {
+        const json = await staffRes.json();
+        if (json.current) setCurrentProfile(json.current);
+        if (Array.isArray(json.staff)) setStaffList(json.staff);
+      }
+
+      if (activeRole === "super_admin") {
+        const auditRes = await fetch("/api/admin/audit", { headers });
+        if (auditRes.ok) {
+          const json = await auditRes.json();
+          if (Array.isArray(json.logs)) setAuditLogs(json.logs);
+        }
+      }
+    },
+    [getSupabaseAuthHeaders, supabaseReady]
+  );
+
   useEffect(() => {
     if (!supabaseReady) return;
     const supabase = createBrowserSupabase();
@@ -56,31 +145,122 @@ export default function AdminPage() {
     supabase.auth.getSession().then(async ({ data }) => {
       const user = data.session?.user;
       if (!user?.email) return;
-      const { data: allow } = await supabase
-        .from("admin_users")
-        .select("role")
-        .eq("email", user.email)
-        .maybeSingle();
-
-      if (!allow) {
+      const res = await fetch("/api/admin/staff", {
+        headers: data.session?.access_token
+          ? { Authorization: `Bearer ${data.session.access_token}` }
+          : {},
+      });
+      if (!res.ok) {
         await supabase.auth.signOut();
         setAuthError(
           pick(
-            "Cet email n'est pas dans la liste autorisée (admin_users).",
-            "This email is not on the allow-list (admin_users)."
+            "Cet email n'est pas autorisé à accéder au tableau de bord.",
+            "This email is not authorized to access the admin dashboard."
           )
         );
         return;
       }
-      setSessionEmail(user.email);
-      setRole(allow.role as AdminRole);
+      const json = await res.json();
+      const profile: StaffProfile | null = json.current ?? null;
+      if (!profile) return;
+      setSessionEmail(profile.email);
+      setRole(profile.role);
+      setCurrentProfile(profile);
+      if (Array.isArray(json.staff)) setStaffList(json.staff);
     });
   }, [supabaseReady, pick]);
 
   useEffect(() => {
-    if (!sessionEmail) return;
+    if (!sessionEmail || !role) return;
     adminFetchAll().then(setStore);
-  }, [sessionEmail]);
+    loadAdminMeta(sessionEmail, role);
+  }, [sessionEmail, role, loadAdminMeta]);
+
+  // 60-second presence heartbeat so Super Admins see who is actively using /admin
+  useEffect(() => {
+    if (!sessionEmail || !role) return;
+    const pingPresence = async () => {
+      if (!supabaseReady) {
+        const demo = readDemoStore();
+        const now = new Date().toISOString();
+        const nextStaff = demo.staff_profiles.map((s) =>
+          s.email.toLowerCase() === sessionEmail.toLowerCase()
+            ? { ...s, last_seen_at: now }
+            : s
+        );
+        writeDemoStore({ ...demo, staff_profiles: nextStaff });
+        return;
+      }
+      const headers = await getSupabaseAuthHeaders();
+      await fetch("/api/admin/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...headers },
+        body: JSON.stringify({ heartbeatOnly: true }),
+      });
+    };
+    pingPresence();
+    const timer = window.setInterval(pingPresence, 60000);
+    return () => window.clearInterval(timer);
+  }, [sessionEmail, role, supabaseReady, getSupabaseAuthHeaders]);
+
+  const completeDemoSignIn = (email: string) => {
+    const demo = readDemoStore();
+    const now = new Date().toISOString();
+    const target = demo.staff_profiles.find(
+      (s) => s.email.toLowerCase() === email.toLowerCase()
+    );
+    if (!target) return;
+    const nextStaff = demo.staff_profiles.map((s) =>
+      s.email.toLowerCase() === target.email.toLowerCase()
+        ? { ...s, last_seen_at: now }
+        : s
+    );
+    writeDemoStore({ ...demo, staff_profiles: nextStaff });
+    setSessionEmail(target.email);
+    setRole(target.role);
+    setCurrentProfile({
+      email: target.email,
+      role: target.role,
+      display_name: target.display_name,
+      title: target.title,
+      avatar_url: target.avatar_url,
+      last_seen_at: now,
+      created_by: target.created_by,
+      created_at: target.created_at,
+    });
+    logAdminAction({
+      actor_email: target.email,
+      actor_name: target.display_name,
+      actor_role: target.role,
+      action: "login",
+      target_table: "auth",
+      target_id: target.email,
+      target_label: target.display_name,
+      summary: `${target.display_name} signed into /admin`,
+    });
+  };
+
+  const handleDemoLoginForm = (e: FormEvent) => {
+    e.preventDefault();
+    setAuthError("");
+    const demo = readDemoStore();
+    const normalizedEmail = emailInput.trim().toLowerCase();
+    const found = demo.staff_profiles.find(
+      (s) =>
+        s.email.toLowerCase() === normalizedEmail &&
+        s.password === passwordInput
+    );
+    if (!found) {
+      setAuthError(
+        pick(
+          "Email ou mot de passe incorrect en mode démo.",
+          "Invalid email or password in demo mode."
+        )
+      );
+      return;
+    }
+    completeDemoSignIn(found.email);
+  };
 
   const handleSupabaseLogin = async (e: FormEvent) => {
     e.preventDefault();
@@ -98,25 +278,46 @@ export default function AdminPage() {
         return;
       }
 
-      const { data: allow } = await supabase
-        .from("admin_users")
-        .select("role")
-        .eq("email", data.user.email)
-        .maybeSingle();
-
-      if (!allow) {
+      const token = data.session?.access_token;
+      const res = await fetch("/api/admin/staff", {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => null);
         await supabase.auth.signOut();
         setAuthError(
-          pick(
-            "Email non autorisé dans public.admin_users.",
-            "Email not allow-listed in public.admin_users."
-          )
+          errJson?.error && errJson.error !== "Unauthorized"
+            ? String(errJson.error)
+            : pick(
+                "Email non autorisé dans public.admin_users.",
+                "Email not allow-listed in public.admin_users."
+              )
         );
         return;
       }
+      const json = await res.json();
+      const profile: StaffProfile | null = json.current ?? null;
+      if (!profile) {
+        await supabase.auth.signOut();
+        return;
+      }
 
-      setSessionEmail(data.user.email);
-      setRole(allow.role as AdminRole);
+      setSessionEmail(profile.email);
+      setRole(profile.role);
+      setCurrentProfile(profile);
+      await logAdminAction(
+        {
+          actor_email: profile.email,
+          actor_name: profile.display_name,
+          actor_role: profile.role,
+          action: "login",
+          target_table: "auth",
+          target_id: profile.email,
+          target_label: profile.display_name,
+          summary: `${profile.display_name} signed into /admin`,
+        },
+        token
+      );
     } finally {
       setAuthLoading(false);
     }
@@ -127,6 +328,9 @@ export default function AdminPage() {
     if (supabase) await supabase.auth.signOut();
     setSessionEmail(null);
     setRole(null);
+    setCurrentProfile(null);
+    setStaffList([]);
+    setAuditLogs([]);
     setEditing(null);
   };
 
@@ -148,31 +352,68 @@ export default function AdminPage() {
             <div className="space-y-4 border border-[#262523] bg-[#0B0B0C] p-4">
               <p className="text-xs leading-relaxed text-[#A8A298]">
                 {pick(
-                  "Mode démo local actif (clés Supabase absentes dans .env.local). Teste les deux rôles ci-dessous — tes modifications sont sauvegardées localement.",
-                  "Local seed demo mode active (Supabase env keys not set). Test either role below — edits save locally."
+                  "Mode démo local actif (clés Supabase absentes dans .env.local). Connecte-toi avec un compte créé par un Super Admin ou utilise les raccourcis ci-dessous.",
+                  "Local demo mode active (Supabase keys missing). Sign in with an account added by a Super Admin or use the quick shortcuts below."
                 )}
               </p>
-              <div className="grid gap-2 sm:grid-cols-2">
+
+              <form onSubmit={handleDemoLoginForm} className="space-y-3">
+                {authError && (
+                  <div className="border border-[#AF0305] bg-[#AF0305]/15 p-2.5 text-xs text-[#F3EFE6]">
+                    {authError}
+                  </div>
+                )}
+                <input
+                  type="email"
+                  required
+                  placeholder="email@ensias.ma"
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  className="w-full border border-[#262523] bg-[#151517] px-3 py-2 text-xs text-[#F3EFE6]"
+                />
+                <input
+                  type="password"
+                  required
+                  placeholder={pick("Mot de passe (démo: esc2026)", "Password (demo: esc2026)")}
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  className="w-full border border-[#262523] bg-[#151517] px-3 py-2 text-xs text-[#F3EFE6]"
+                />
                 <button
-                  type="button"
-                  onClick={() => {
-                    setSessionEmail("admin-demo@ensias.local");
-                    setRole("admin");
-                  }}
-                  className="bg-[#AF0305] px-4 py-2.5 font-display text-sm font-black uppercase text-[#F3EFE6]"
+                  type="submit"
+                  className="w-full bg-[#AF0305] py-2.5 font-display text-sm font-black uppercase text-[#F3EFE6]"
                 >
-                  Demo Admin
+                  {pick("Connexion Email + Mot de passe", "Sign in Email + Password")}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSessionEmail("editor-demo@ensias.local");
-                    setRole("editor");
-                  }}
-                  className="border border-[#F3EFE6]/40 bg-[#151517] px-4 py-2.5 font-display text-sm font-black uppercase text-[#F3EFE6]"
-                >
-                  Demo Editor
-                </button>
+              </form>
+
+              <div className="border-t border-[#262523] pt-3 space-y-2">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#A8A298]">
+                  {pick("Accès rapide démo", "Quick demo shortcuts")}
+                </span>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  <button
+                    type="button"
+                    onClick={() => completeDemoSignIn("founder1@ensias.ma")}
+                    className="bg-[#AF0305] px-2 py-2 font-display text-xs font-black uppercase text-[#F3EFE6]"
+                  >
+                    Super Admin 1
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => completeDemoSignIn("founder2@ensias.ma")}
+                    className="bg-[#AF0305]/80 px-2 py-2 font-display text-xs font-black uppercase text-[#F3EFE6]"
+                  >
+                    Super Admin 2
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => completeDemoSignIn("editor@ensias.ma")}
+                    className="border border-[#F3EFE6]/40 bg-[#151517] px-2 py-2 font-display text-xs font-black uppercase text-[#F3EFE6]"
+                  >
+                    Demo Editor
+                  </button>
+                </div>
               </div>
             </div>
           ) : (
@@ -221,28 +462,39 @@ export default function AdminPage() {
   }
 
   const tabs: { id: AdminTab; fr: string; en: string }[] = [
-    { id: "club_events", fr: "Événements", en: "Current Events" },
+    { id: "club_events", fr: "Événements & Articles", en: "Events & Articles" },
     { id: "weekly_slots", fr: "Cette semaine", en: "This Week" },
     { id: "match_of_week", fr: "Match Semaine", en: "Match of Week" },
     { id: "match_results", fr: "Résultats", en: "Results" },
+    { id: "team_players", fr: "Joueurs Équipes", en: "Team Players" },
+    { id: "club_kits", fr: "Tenues du Club", en: "Club Kits" },
     { id: "board_members", fr: "Bureau (9)", en: "Board" },
     { id: "hall_of_fame", fr: "Palmarès", en: "Hall of Fame" },
     { id: "gallery_albums", fr: "Galerie", en: "Gallery" },
-    { id: "posters", fr: "Affiches", en: "Posters" },
     { id: "sponsors", fr: "Sponsors", en: "Sponsors" },
     { id: "inbox", fr: "Messages", en: "Inbox" },
+    { id: "profile", fr: "Mon Profil", en: "My Profile" },
+    ...(role === "super_admin"
+      ? ([
+          { id: "team_access", fr: "Équipe & Accès", en: "Team & Access" },
+          { id: "activity_log", fr: "Journal (2 mois)", en: "Activity (2m)" },
+        ] as { id: AdminTab; fr: string; en: string }[])
+      : []),
   ];
 
-  const fieldsForTab = (t: Exclude<AdminTab, "inbox">): AdminFieldDef[] => {
+  const fieldsForTab = (t: ContentTab): AdminFieldDef[] => {
     switch (t) {
       case "club_events":
         return [
           { key: "title_fr", label: "Titre (FR)", type: "text", langGroup: "fr" },
-          { key: "description_fr", label: "Description (FR)", type: "textarea", langGroup: "fr" },
+          { key: "description_fr", label: "Résumé court (FR)", type: "textarea", langGroup: "fr" },
+          { key: "article_fr", label: "Article complet (FR)", type: "textarea", langGroup: "fr" },
           { key: "location_fr", label: "Lieu (FR)", type: "text", langGroup: "fr" },
           { key: "title_en", label: "Title (EN)", type: "text", langGroup: "en" },
-          { key: "description_en", label: "Description (EN)", type: "textarea", langGroup: "en" },
+          { key: "description_en", label: "Short summary (EN)", type: "textarea", langGroup: "en" },
+          { key: "article_en", label: "Full article (EN)", type: "textarea", langGroup: "en" },
           { key: "location_en", label: "Location (EN)", type: "text", langGroup: "en" },
+          { key: "author_name", label: pick("Auteur / Éditeur", "Author / Editor"), type: "text" },
           { key: "sport", label: "Sport", type: "select", options: SPORT_OPTIONS },
           {
             key: "badge_override",
@@ -340,6 +592,8 @@ export default function AdminPage() {
             ],
           },
           { key: "fav_sport", label: "Fav Sport", type: "select", options: SPORT_OPTIONS.slice(0, 8) },
+          { key: "email", label: "Email (Bureau)", type: "text" },
+          { key: "linkedin_url", label: "LinkedIn URL", type: "text" },
           { key: "sort_order", label: "Order", type: "number" },
         ];
       case "hall_of_fame":
@@ -360,19 +614,69 @@ export default function AdminPage() {
           },
           { key: "sport", label: "Sport", type: "select", options: SPORT_OPTIONS },
         ];
+      case "team_players":
+        return [
+          { key: "position_fr", label: "Poste / Rôle (FR)", type: "text", langGroup: "fr" },
+          { key: "bio_fr", label: "Bio courte (FR)", type: "textarea", langGroup: "fr" },
+          { key: "signature_move_fr", label: "Arme / Spécialité (FR)", type: "text", langGroup: "fr" },
+          { key: "concern_fr", label: "Préoccupation / Note perso (FR)", type: "text", langGroup: "fr" },
+          { key: "position_en", label: "Position (EN)", type: "text", langGroup: "en" },
+          { key: "bio_en", label: "Short bio (EN)", type: "textarea", langGroup: "en" },
+          { key: "signature_move_en", label: "Signature move (EN)", type: "text", langGroup: "en" },
+          { key: "concern_en", label: "Current Concern / Note (EN)", type: "text", langGroup: "en" },
+          { key: "name", label: pick("Nom du joueur", "Player Name"), type: "text" },
+          { key: "sport", label: "Sport", type: "select", options: SPORT_OPTIONS.slice(0, 8) },
+          {
+            key: "gender",
+            label: pick("Équipe", "Squad"),
+            type: "select",
+            options: [
+              { value: "boys", label: "Garçons / Boys" },
+              { value: "girls", label: "Filles / Girls" },
+            ],
+          },
+          {
+            key: "promo",
+            label: "Promo",
+            type: "select",
+            options: [
+              { value: "1A", label: "1A" },
+              { value: "2A", label: "2A" },
+              { value: "3A", label: "3A" },
+            ],
+          },
+          { key: "jersey_number", label: pick("Numéro maillot", "Jersey #"), type: "text" },
+          { key: "accent_color", label: pick("Couleur carte", "Card Accent Color"), type: "color" },
+          { key: "sort_order", label: "Order", type: "number" },
+        ];
+      case "club_kits":
+        return [
+          { key: "title_fr", label: "Nom tenue (FR)", type: "text", langGroup: "fr" },
+          { key: "description_fr", label: "Description (FR)", type: "textarea", langGroup: "fr" },
+          { key: "title_en", label: "Kit title (EN)", type: "text", langGroup: "en" },
+          { key: "description_en", label: "Description (EN)", type: "textarea", langGroup: "en" },
+          { key: "season_year", label: pick("Année / Saison", "Season Year"), type: "text" },
+          {
+            key: "kit_type",
+            label: pick("Type", "Kit Type"),
+            type: "select",
+            options: [
+              { value: "home", label: "Domicile / Home" },
+              { value: "away", label: "Extérieur / Away" },
+              { value: "training", label: "Entraînement / Training" },
+              { value: "special", label: "Édition Spéciale / Special" },
+            ],
+          },
+          { key: "sport", label: "Sport", type: "select", options: SPORT_OPTIONS },
+          { key: "primary_color", label: pick("Couleur principale", "Primary Color"), type: "color" },
+          { key: "secondary_color", label: pick("Couleur secondaire", "Secondary Color"), type: "color" },
+        ];
       case "gallery_albums":
         return [
           { key: "title_fr", label: "Titre album (FR)", type: "text", langGroup: "fr" },
           { key: "title_en", label: "Album title (EN)", type: "text", langGroup: "en" },
           { key: "event_date", label: "Event Date", type: "date" },
           { key: "sport", label: "Sport", type: "select", options: SPORT_OPTIONS },
-        ];
-      case "posters":
-        return [
-          { key: "title_fr", label: "Titre (FR)", type: "text", langGroup: "fr" },
-          { key: "title_en", label: "Title (EN)", type: "text", langGroup: "en" },
-          { key: "sport", label: "Sport", type: "select", options: SPORT_OPTIONS },
-          { key: "year", label: "Year", type: "text" },
         ];
       case "sponsors":
         return [
@@ -394,7 +698,7 @@ export default function AdminPage() {
     }
   };
 
-  const blankItemForTab = (t: Exclude<AdminTab, "inbox">): Record<string, unknown> => {
+  const blankItemForTab = (t: ContentTab): Record<string, unknown> => {
     const base = { is_published: true, starts_at: null, ends_at: null };
     switch (t) {
       case "club_events":
@@ -404,6 +708,10 @@ export default function AdminPage() {
           title_en: "",
           description_fr: "",
           description_en: "",
+          article_fr: "",
+          article_en: "",
+          article_photos: [],
+          author_name: sessionEmail || "",
           sport: "volleyball",
           location_fr: "Terrain extérieur ENSIAS",
           location_en: "ENSIAS Outdoor Court",
@@ -474,6 +782,8 @@ export default function AdminPage() {
           fun_line_en: "",
           stats: { stamina: 85, organization: 85, hype: 85, trashTalk: 85 },
           photo_url: null,
+          email: "",
+          linkedin_url: "",
           sort_order: 10,
         };
       case "hall_of_fame":
@@ -488,6 +798,42 @@ export default function AdminPage() {
           detail_en: "",
           image_url: null,
         };
+      case "team_players":
+        return {
+          ...base,
+          name: "",
+          sport: "volleyball",
+          gender: "boys",
+          promo: "2A",
+          jersey_number: "07",
+          position_fr: "",
+          position_en: "",
+          bio_fr: "",
+          bio_en: "",
+          concern_fr: "",
+          concern_en: "",
+          signature_move_fr: "",
+          signature_move_en: "",
+          accent_color: "#AF0305",
+          photo_url: null,
+          ability_stats: DEFAULT_VOLLEY_ABILITIES.map((s) => ({ ...s })),
+          sort_order: 10,
+        };
+      case "club_kits":
+        return {
+          ...base,
+          season_year: "2026",
+          title_fr: "",
+          title_en: "",
+          kit_type: "home",
+          sport: "all",
+          description_fr: "",
+          description_en: "",
+          primary_color: "#0B0B0C",
+          secondary_color: "#AF0305",
+          image_url: null,
+          back_image_url: null,
+        };
       case "gallery_albums":
         return {
           ...base,
@@ -497,15 +843,6 @@ export default function AdminPage() {
           sport: "all",
           cover_url: null,
           photos: [],
-        };
-      case "posters":
-        return {
-          ...base,
-          title_fr: "",
-          title_en: "",
-          sport: "all",
-          year: "2026",
-          image_url: null,
         };
       case "sponsors":
         return {
@@ -520,26 +857,71 @@ export default function AdminPage() {
     }
   };
 
+  const isContentTab = (t: AdminTab): t is ContentTab =>
+    t !== "inbox" && t !== "profile" && t !== "team_access" && t !== "activity_log";
+
+  const describeItem = (row: Record<string, unknown>) =>
+    String(row.title_fr || row.name || row.competition_fr || row.id || "item");
+
   const handleSaveRecord = async (updated: Record<string, unknown>) => {
-    if (tab === "inbox") return;
+    if (!isContentTab(tab)) return;
+    const isNew = !updated.id;
     const normalized = { ...updated };
     if ("day_of_week" in normalized) {
       normalized.day_of_week = Number(normalized.day_of_week);
     }
-    await adminUpsertRecord(tab, normalized as never);
+    const saved = await adminUpsertRecord(tab, normalized as never);
     const refreshed = await adminFetchAll();
     setStore(refreshed);
     setEditing(null);
     setNotice(pick("Modifications enregistrées.", "Saved successfully."));
+
+    const headers = await getSupabaseAuthHeaders();
+    const token = headers.Authorization?.replace("Bearer ", "");
+    await logAdminAction(
+      {
+        actor_email: sessionEmail,
+        actor_name: currentProfile?.display_name || sessionEmail,
+        actor_role: role,
+        action: isNew ? "create" : "update",
+        target_table: tab,
+        target_id: String((saved as { id?: string })?.id || updated.id || ""),
+        target_label: describeItem(normalized),
+        summary: `${isNew ? "Created" : "Updated"} ${describeItem(normalized)} in ${tab}`,
+      },
+      token
+    );
+    await loadAdminMeta(sessionEmail, role);
   };
 
   const handleDeleteRecord = async (id: string) => {
-    if (tab === "inbox" || role !== "admin") return;
+    if (!isContentTab(tab) || (role !== "admin" && role !== "super_admin")) return;
+    const existing = (store[tab] as unknown as Array<Record<string, unknown>>).find(
+      (r) => String(r.id) === id
+    );
     await adminDeleteRecord(tab, id);
     const refreshed = await adminFetchAll();
     setStore(refreshed);
     setEditing(null);
     setNotice(pick("Élément supprimé.", "Item deleted."));
+
+    const headers = await getSupabaseAuthHeaders();
+    const token = headers.Authorization?.replace("Bearer ", "");
+    const deletedLabel = existing ? describeItem(existing) : id;
+    await logAdminAction(
+      {
+        actor_email: sessionEmail,
+        actor_name: currentProfile?.display_name || sessionEmail,
+        actor_role: role,
+        action: "delete",
+        target_table: tab,
+        target_id: id,
+        target_label: deletedLabel,
+        summary: `Deleted ${deletedLabel} from ${tab}`,
+      },
+      token
+    );
+    await loadAdminMeta(sessionEmail, role);
   };
 
   const toggleHandled = async (
@@ -550,22 +932,224 @@ export default function AdminPage() {
     await adminUpsertRecord(table, { ...item, status: nextStatus } as never);
     const refreshed = await adminFetchAll();
     setStore(refreshed);
+
+    const headers = await getSupabaseAuthHeaders();
+    const token = headers.Authorization?.replace("Bearer ", "");
+    await logAdminAction(
+      {
+        actor_email: sessionEmail,
+        actor_name: currentProfile?.display_name || sessionEmail,
+        actor_role: role,
+        action: "update",
+        target_table: table,
+        target_id: item.id,
+        target_label: `${table} #${item.id}`,
+        summary: `Marked ${table} #${item.id} as ${nextStatus}`,
+      },
+      token
+    );
+    await loadAdminMeta(sessionEmail, role);
   };
 
-  const currentList = tab === "inbox" ? [] : (store[tab] as unknown as Array<Record<string, unknown>>);
+  const handleSaveProfile = async (patch: {
+    display_name: string;
+    title: string;
+    avatar_url: string | null;
+  }) => {
+    if (!supabaseReady) {
+      const demo = readDemoStore();
+      const now = new Date().toISOString();
+      const nextStaff = demo.staff_profiles.map((s) =>
+        s.email.toLowerCase() === sessionEmail.toLowerCase()
+          ? {
+              ...s,
+              display_name: patch.display_name || s.display_name,
+              title: patch.title || s.title,
+              avatar_url: patch.avatar_url,
+              last_seen_at: now,
+            }
+          : s
+      );
+      writeDemoStore({ ...demo, staff_profiles: nextStaff });
+      await logAdminAction({
+        actor_email: sessionEmail,
+        actor_name: patch.display_name || sessionEmail,
+        actor_role: role,
+        action: "profile_update",
+        target_table: "admin_users",
+        target_id: sessionEmail,
+        target_label: patch.display_name || sessionEmail,
+        summary: `Updated profile (${patch.display_name} — ${patch.title})`,
+      });
+      await loadAdminMeta(sessionEmail, role);
+      setNotice(pick("Profil mis à jour.", "Profile updated."));
+      return;
+    }
+
+    const headers = await getSupabaseAuthHeaders();
+    const res = await fetch("/api/admin/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...headers },
+      body: JSON.stringify(patch),
+    });
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      throw new Error(j.error || "Profile update failed");
+    }
+    await loadAdminMeta(sessionEmail, role);
+    setNotice(pick("Profil mis à jour.", "Profile updated."));
+  };
+
+  const handleCreateStaffUser = async (payload: {
+    email: string;
+    password: string;
+    display_name: string;
+    title: string;
+    role: AdminRole;
+  }) => {
+    if (!supabaseReady) {
+      const demo = readDemoStore();
+      const cleanEmail = payload.email.trim().toLowerCase();
+      if (demo.staff_profiles.some((s) => s.email.toLowerCase() === cleanEmail)) {
+        throw new Error(pick("Cet email existe déjà.", "Email already exists."));
+      }
+      const now = new Date().toISOString();
+      const nextStaff = [
+        ...demo.staff_profiles,
+        {
+          email: cleanEmail,
+          role: payload.role,
+          display_name: payload.display_name,
+          title: payload.title,
+          avatar_url: null,
+          last_seen_at: null,
+          created_by: sessionEmail,
+          created_at: now,
+          password: payload.password,
+        },
+      ];
+      writeDemoStore({ ...demo, staff_profiles: nextStaff });
+      await logAdminAction({
+        actor_email: sessionEmail,
+        actor_name: currentProfile?.display_name || sessionEmail,
+        actor_role: role,
+        action: "user_created",
+        target_table: "admin_users",
+        target_id: cleanEmail,
+        target_label: payload.display_name,
+        summary: `Added ${payload.display_name} (${cleanEmail}) as ${payload.role}`,
+      });
+      await loadAdminMeta(sessionEmail, role);
+      setNotice(pick("Compte créé.", "Account created."));
+      return;
+    }
+
+    const headers = await getSupabaseAuthHeaders();
+    const res = await fetch("/api/admin/staff", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(json.error || "Could not create user");
+    await loadAdminMeta(sessionEmail, role);
+    setNotice(pick("Compte créé dans Supabase Auth + Bureau.", "Account created in Supabase Auth + Staff."));
+  };
+
+  const handleChangeStaffRole = async (targetEmail: string, nextRole: AdminRole) => {
+    if (!supabaseReady) {
+      const demo = readDemoStore();
+      const nextStaff = demo.staff_profiles.map((s) =>
+        s.email.toLowerCase() === targetEmail.toLowerCase() ? { ...s, role: nextRole } : s
+      );
+      writeDemoStore({ ...demo, staff_profiles: nextStaff });
+      await logAdminAction({
+        actor_email: sessionEmail,
+        actor_name: currentProfile?.display_name || sessionEmail,
+        actor_role: role,
+        action: "update",
+        target_table: "admin_users",
+        target_id: targetEmail,
+        target_label: targetEmail,
+        summary: `Changed ${targetEmail} role to ${nextRole}`,
+      });
+      await loadAdminMeta(sessionEmail, role);
+      return;
+    }
+
+    const headers = await getSupabaseAuthHeaders();
+    const res = await fetch("/api/admin/staff", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...headers },
+      body: JSON.stringify({ email: targetEmail, role: nextRole }),
+    });
+    if (res.ok) await loadAdminMeta(sessionEmail, role);
+  };
+
+  const handleRemoveStaffUser = async (targetEmail: string) => {
+    if (!supabaseReady) {
+      const demo = readDemoStore();
+      const nextStaff = demo.staff_profiles.filter(
+        (s) => s.email.toLowerCase() !== targetEmail.toLowerCase()
+      );
+      writeDemoStore({ ...demo, staff_profiles: nextStaff });
+      await logAdminAction({
+        actor_email: sessionEmail,
+        actor_name: currentProfile?.display_name || sessionEmail,
+        actor_role: role,
+        action: "user_removed",
+        target_table: "admin_users",
+        target_id: targetEmail,
+        target_label: targetEmail,
+        summary: `Removed staff access for ${targetEmail}`,
+      });
+      await loadAdminMeta(sessionEmail, role);
+      return;
+    }
+
+    const headers = await getSupabaseAuthHeaders();
+    const res = await fetch(`/api/admin/staff?email=${encodeURIComponent(targetEmail)}`, {
+      method: "DELETE",
+      headers,
+    });
+    if (res.ok) await loadAdminMeta(sessionEmail, role);
+  };
+
+  const currentList = isContentTab(tab)
+    ? (store[tab] as unknown as Array<Record<string, unknown>>)
+    : [];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 space-y-8">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#262523] pb-5">
-        <div>
-          <div className="flex items-center gap-2 font-display text-xs font-extrabold tracking-[0.2em] uppercase text-[#AF0305]">
-            <TriangleBullet className="h-2.5 w-2.5" />
-            <span>{role.toUpperCase()} • {sessionEmail}</span>
+        <div className="flex items-center gap-4">
+          {currentProfile?.avatar_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={currentProfile.avatar_url}
+              alt={currentProfile.display_name}
+              className="h-12 w-12 shrink-0 border-2 border-[#AF0305] object-cover"
+            />
+          ) : (
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-[#AF0305] bg-[#151517] font-display text-lg font-black uppercase text-[#F3EFE6]">
+              {(currentProfile?.display_name || sessionEmail).slice(0, 2).toUpperCase()}
+            </div>
+          )}
+          <div>
+            <div className="flex flex-wrap items-center gap-2 font-display text-xs font-extrabold tracking-[0.2em] uppercase text-[#AF0305]">
+              <TriangleBullet className="h-2.5 w-2.5" />
+              <span>
+                {role.replace("_", " ").toUpperCase()} • {currentProfile?.display_name || sessionEmail}
+              </span>
+              {currentProfile?.title && (
+                <span className="text-[#A8A298]">({currentProfile.title})</span>
+              )}
+            </div>
+            <h1 className="mt-1 font-display text-4xl font-black italic uppercase text-[#F3EFE6]">
+              {pick("Tableau de bord ESC", "ESC Admin Board")}
+            </h1>
           </div>
-          <h1 className="mt-1 font-display text-4xl font-black italic uppercase text-[#F3EFE6]">
-            {pick("Tableau de bord ESC", "ESC Admin Board")}
-          </h1>
         </div>
         <button
           type="button"
@@ -603,8 +1187,38 @@ export default function AdminPage() {
         ))}
       </div>
 
-      {/* INBOX VIEW */}
-      {tab === "inbox" ? (
+      {/* PROFILE / TEAM / AUDIT / INBOX / CONTENT VIEWS */}
+      {tab === "profile" ? (
+        <MyProfilePanel
+          profile={
+            currentProfile ?? {
+              email: sessionEmail,
+              role,
+              display_name: sessionEmail.split("@")[0] || "Staff",
+              title: "Membre ESC",
+              avatar_url: null,
+              last_seen_at: new Date().toISOString(),
+              created_by: null,
+              created_at: new Date().toISOString(),
+            }
+          }
+          onSaveProfile={handleSaveProfile}
+        />
+      ) : tab === "team_access" && role === "super_admin" ? (
+        <TeamAccessPanel
+          currentEmail={sessionEmail}
+          staffList={staffList}
+          onCreateUser={handleCreateStaffUser}
+          onChangeRole={handleChangeStaffRole}
+          onRemoveUser={handleRemoveStaffUser}
+          onRefresh={() => loadAdminMeta(sessionEmail, role)}
+        />
+      ) : tab === "activity_log" && role === "super_admin" ? (
+        <ActivityLogPanel
+          logs={auditLogs}
+          onRefresh={() => loadAdminMeta(sessionEmail, role)}
+        />
+      ) : tab === "inbox" ? (
         <div className="grid gap-8 lg:grid-cols-2">
           <div className="space-y-4">
             <h2 className="font-display text-2xl font-black uppercase text-[#F3EFE6]">
@@ -676,7 +1290,7 @@ export default function AdminPage() {
             ))}
           </div>
         </div>
-      ) : (
+      ) : !isContentTab(tab) ? null : (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-[#A8A298]">
@@ -704,7 +1318,7 @@ export default function AdminPage() {
               item={editing}
               fields={fieldsForTab(tab)}
               imageKey={
-                tab === "board_members"
+                tab === "board_members" || tab === "team_players"
                   ? "photo_url"
                   : tab === "gallery_albums"
                   ? "cover_url"
@@ -712,7 +1326,10 @@ export default function AdminPage() {
                   ? "logo_url"
                   : "image_url"
               }
-              canDelete={role === "admin"}
+              galleryKey={tab === "club_events" ? "article_photos" : undefined}
+              secondaryImageKey={tab === "club_kits" ? "back_image_url" : undefined}
+              abilityKey={tab === "team_players" ? "ability_stats" : undefined}
+              canDelete={role === "admin" || role === "super_admin"}
               onSave={handleSaveRecord}
               onDelete={handleDeleteRecord}
               onCancel={() => setEditing(null)}
