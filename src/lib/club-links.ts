@@ -1,10 +1,20 @@
+export function getRealWhatsAppUrl(): string | null {
+  const raw = process.env.NEXT_PUBLIC_CLUB_WHATSAPP?.trim();
+  if (!raw) return null;
+  const lower = raw.toLowerCase();
+  if (lower.includes("placeholder") || lower.includes("212600000000")) {
+    return null;
+  }
+  return raw;
+}
+
 export const CLUB_LINKS = {
   instagram:
     process.env.NEXT_PUBLIC_CLUB_INSTAGRAM || "https://www.instagram.com/ensias_sports_club/",
   linkedin:
     process.env.NEXT_PUBLIC_CLUB_LINKEDIN ||
     "https://www.linkedin.com/company/ensias-sports-club/posts/",
-  whatsapp: process.env.NEXT_PUBLIC_CLUB_WHATSAPP || "https://wa.me/212600000000",
+  whatsapp: getRealWhatsAppUrl(),
   clubEmail: process.env.NEXT_PUBLIC_CLUB_EMAIL || "clubsportif.ensias@gmail.com",
   presidentName: process.env.NEXT_PUBLIC_PRESIDENT_NAME || "HAMZY SAAD",
   presidentEmail:

@@ -248,9 +248,6 @@ export function TeamPlayerCard({ player }: { player: TeamPlayer }) {
                   <div className="halftone-overlay pointer-events-none absolute inset-0" />
                   <div className="relative z-10 flex items-center justify-between">
                     <EagleMark className="h-6 w-7" />
-                    <span className="border border-[#F3EFE6]/30 bg-[#0B0B0C]/90 px-2 py-0.5 font-display text-[10px] font-bold tracking-widest uppercase text-[#A8A298]">
-                      PHOTO PLACEHOLDER
-                    </span>
                   </div>
                 </div>
               )}

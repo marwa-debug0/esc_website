@@ -129,9 +129,6 @@ export function SportDetailClient({
                   <SportMark sport={sport} className="h-5 w-5" />
                   <span>{pick(meta.spot_fr, meta.spot_en)}</span>
                 </div>
-                <span className="border border-dashed border-[#262523] px-2.5 py-1 font-display text-[10px] font-bold tracking-widest uppercase text-[#A8A298]">
-                  BANNER PLACEHOLDER
-                </span>
               </div>
 
               <div className="flex flex-wrap items-end justify-between gap-4 pt-10">

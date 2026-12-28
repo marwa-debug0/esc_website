@@ -58,7 +58,6 @@ export const UI_COPY = {
       eyebrow: "CHIFFRES DU CLUB",
       title: "Preuve sur le terrain",
       verified: "DONNÉE VÉRIFIÉE",
-      placeholderTag: "PLACEHOLDER",
     },
     collage: {
       eyebrow: "SUR LE CAMPUS",
@@ -183,7 +182,6 @@ export const UI_COPY = {
       eyebrow: "BY THE NUMBERS",
       title: "Alive on campus",
       verified: "VERIFIED FACT",
-      placeholderTag: "PLACEHOLDER",
     },
     collage: {
       eyebrow: "CAMPUS ENERGY",

@@ -16,7 +16,7 @@ import type {
 import { createServerSupabase } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getInitialSeedState } from "./demo-store";
-import { isItemVisible, type ContentTable } from "./repository";
+import { isItemVisible, isPlaceholderItem, type ContentTable } from "./repository";
 
 async function fetchPublicTable<
   T extends { is_published?: boolean; starts_at?: string | null; ends_at?: string | null }
@@ -48,19 +48,19 @@ async function fetchPublicTable<
 }
 
 export async function getClubStats(): Promise<ClubStat[]> {
-  const seed = getInitialSeedState().club_stats;
-  if (!isSupabaseConfigured()) return seed;
+  const realSeed = getInitialSeedState().club_stats.filter((s) => !isPlaceholderItem(s));
+  if (!isSupabaseConfigured()) return realSeed;
   try {
     const supabase = await createServerSupabase();
-    if (!supabase) return seed;
+    if (!supabase) return realSeed;
     const { data, error } = await supabase
       .from("club_stats")
       .select("*")
       .order("sort_order", { ascending: true });
-    if (error || !data || data.length === 0) return seed;
-    return data as ClubStat[];
+    if (error || !data || data.length === 0) return realSeed;
+    return (data as ClubStat[]).filter((s) => !isPlaceholderItem(s));
   } catch {
-    return seed;
+    return realSeed;
   }
 }
 
@@ -80,7 +80,7 @@ export async function getPublicHomeData() {
   return {
     events,
     weeklySlots,
-    matchOfWeek: matchList[0] ?? getInitialSeedState().match_of_week[0],
+    matchOfWeek: matchList[0] ?? null,
     boardMembers,
     sponsors,
     albums,
@@ -93,8 +93,9 @@ export const getPublicEvents = () =>
   fetchPublicTable<ClubEvent>("club_events", { column: "starts_at", ascending: true }, true);
 
 export async function getPublicEventById(id: string): Promise<ClubEvent | null> {
-  const seedMatch =
+  const seedMatchRaw =
     getInitialSeedState().club_events.find((e) => e.id === id) ?? null;
+  const seedMatch = seedMatchRaw && isItemVisible(seedMatchRaw, { isEvent: true }) ? seedMatchRaw : null;
 
   if (!isSupabaseConfigured()) {
     return seedMatch;
@@ -110,7 +111,8 @@ export async function getPublicEventById(id: string): Promise<ClubEvent | null> 
       .eq("is_published", true)
       .maybeSingle();
     if (error || !data) return seedMatch;
-    return data as ClubEvent;
+    const ev = data as ClubEvent;
+    return isItemVisible(ev, { isEvent: true }) ? ev : null;
   } catch {
     return seedMatch;
   }

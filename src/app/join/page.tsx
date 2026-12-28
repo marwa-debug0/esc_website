@@ -73,10 +73,15 @@ function JoinFormContent() {
               {pick("Un message et tu joues", "Send a message & you're in")}
             </h2>
             <p className="text-sm leading-relaxed text-[#A8A298]">
-              {pick(
-                "Pas de paperasse compliquée : écris au bureau sur Instagram ou WhatsApp, ou passe directement au terrain extérieur.",
-                "No heavy paperwork: DM the board on Instagram or WhatsApp, or just show up at the outdoor court."
-              )}
+              {waUrl
+                ? pick(
+                    "Pas de paperasse compliquée : écris au bureau sur Instagram ou WhatsApp, ou passe directement au terrain extérieur.",
+                    "No heavy paperwork: DM the board on Instagram or WhatsApp, or just show up at the outdoor court."
+                  )
+                : pick(
+                    "Pas de paperasse compliquée : écris au bureau sur Instagram ou LinkedIn, ou passe directement au terrain extérieur.",
+                    "No heavy paperwork: DM the board on Instagram or LinkedIn, or just show up at the outdoor court."
+                  )}
             </p>
 
             <div className="space-y-3 pt-2">
@@ -90,15 +95,17 @@ function JoinFormContent() {
                 <TriangleBullet className="h-2.5 w-2.5 rotate-90" />
               </a>
 
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex w-full items-center justify-between border border-[#262523] bg-[#0B0B0C] px-4 py-3 font-display text-sm font-bold uppercase tracking-wider text-[#F3EFE6] hover:border-[#AF0305]"
-              >
-                <span>WhatsApp ESC (PLACEHOLDER)</span>
-                <TriangleBullet className="h-2.5 w-2.5 rotate-90 text-[#AF0305]" />
-              </a>
+              {waUrl && (
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-between border border-[#262523] bg-[#0B0B0C] px-4 py-3 font-display text-sm font-bold uppercase tracking-wider text-[#F3EFE6] hover:border-[#AF0305]"
+                >
+                  <span>WhatsApp ESC</span>
+                  <TriangleBullet className="h-2.5 w-2.5 rotate-90 text-[#AF0305]" />
+                </a>
+              )}
 
               <a
                 href={liUrl}

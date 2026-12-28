@@ -17,7 +17,7 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 const LOCALE_KEY = "esc_locale_v1";
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("fr");
+  const [locale, setLocaleState] = useState<Locale>("en");
 
   useEffect(() => {
     try {
@@ -25,6 +25,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       if (saved === "fr" || saved === "en") {
         setLocaleState(saved);
         document.documentElement.lang = saved;
+      } else {
+        document.documentElement.lang = "en";
       }
     } catch {
       // Ignore storage failures
@@ -56,11 +58,11 @@ export function useLanguage(): LanguageContextValue {
   const ctx = useContext(LanguageContext);
   if (!ctx) {
     return {
-      locale: "fr",
+      locale: "en",
       setLocale: () => {},
       toggleLocale: () => {},
-      t: UI_COPY.fr,
-      pick: (fr) => fr,
+      t: UI_COPY.en,
+      pick: (_fr, en) => en,
     };
   }
   return ctx;

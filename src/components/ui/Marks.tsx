@@ -400,9 +400,6 @@ export function IllustratedPosterPlaceholder({
         <span className="bg-[#0B0B0C] px-2 py-0.5 font-display text-[10px] font-black tracking-[0.2em] uppercase text-[#F3EFE6]">
           ESC • RABAT
         </span>
-        <span className="border border-[#F3EFE6]/40 bg-[#0B0B0C]/90 px-2 py-0.5 font-display text-[10px] font-bold tracking-[0.16em] uppercase text-[#A8A298]">
-          PHOTO PLACEHOLDER
-        </span>
       </div>
 
       <div className="relative z-10 flex items-end justify-between gap-2">

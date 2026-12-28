@@ -25,7 +25,8 @@ export function EagleCursor() {
     if (!el) return;
 
     document.body.classList.add("esc-eagle-cursor-active");
-    gsap.set(el, { xPercent: -50, yPercent: -50, x: -100, y: -100 });
+    // Pin click hotspot directly at the top tip (18, 2) of the 36x32 triangle SVG
+    gsap.set(el, { xPercent: -50, yPercent: -6.25, x: -100, y: -100 });
 
     const xTo = gsap.quickTo(el, "x", { duration: 0.14, ease: "power3.out" });
     const yTo = gsap.quickTo(el, "y", { duration: 0.14, ease: "power3.out" });
@@ -68,9 +69,12 @@ export function EagleCursor() {
     >
       <div
         className="transition-transform duration-150 ease-out"
-        style={{ transform: `scale(${hovered ? 1.32 : 1})` }}
+        style={{
+          transform: `scale(${hovered ? 1.32 : 1})`,
+          transformOrigin: "50% 6.25%",
+        }}
       >
-        <svg viewBox="0 0 36 32" className="h-7 w-7 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+        <svg viewBox="0 0 36 32" className="h-[25px] w-7 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
           <polygon
             points="18,2 34,29 2,29"
             fill={hovered ? "#AF0305" : "#0B0B0C"}

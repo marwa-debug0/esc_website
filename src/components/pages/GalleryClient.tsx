@@ -35,6 +35,14 @@ export function GalleryClient({ initialAlbums }: { initialAlbums: GalleryAlbum[]
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+        {albums.length === 0 ? (
+          <div className="border border-dashed border-[#262523] bg-[#141416] p-8 text-sm text-[#A8A298]">
+            {pick(
+              "Aucun album photo publié pour le moment.",
+              "No photo albums published yet."
+            )}
+          </div>
+        ) : (
         <div className="grid gap-10 md:grid-cols-3">
           {albums.map((album, idx) => (
             <article key={album.id} className="space-y-4">
@@ -78,6 +86,7 @@ export function GalleryClient({ initialAlbums }: { initialAlbums: GalleryAlbum[]
             </article>
           ))}
         </div>
+        )}
 
         {/* Album drawer / lightbox */}
         {activeAlbum && (
@@ -117,7 +126,7 @@ export function GalleryClient({ initialAlbums }: { initialAlbums: GalleryAlbum[]
                       />
                     ) : (
                       <div className="flex aspect-[4/3] items-center justify-center bg-[#151517] text-xs font-bold uppercase tracking-widest text-[#A8A298]">
-                        PHOTO PLACEHOLDER #{i + 1}
+                        {pick(`Photo #${i + 1} à venir`, `Photo #${i + 1} coming soon`)}
                       </div>
                     )}
                     <p className="text-xs text-[#A8A298]">

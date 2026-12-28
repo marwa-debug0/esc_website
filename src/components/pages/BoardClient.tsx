@@ -31,20 +31,29 @@ export function BoardClient({ initialMembers }: { initialMembers: BoardMember[] 
         eyebrow={pick("ÉQUIPE DIRIGEANTE", "EXECUTIVE BOARD")}
         title={pick("Le Bureau ESC", "Meet the Board")}
         subtitle={pick(
-          "9 cartes collector pour présenter celles et ceux qui font tourner le club chaque semaine. Touche une carte pour la retourner.",
-          "9 collectible player cards for the students running ESC every week. Tap any card to flip."
+          "Les étudiantes et étudiants qui font tourner ENSIAS Sports Club chaque semaine.",
+          "The students running ENSIAS Sports Club every week."
         )}
-        stamp="9 MEMBERS"
+        stamp="ENSIAS T3ICH"
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 space-y-14">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {members.map((member, idx) => (
-            <div key={member.id} className={idx % 3 === 1 ? "lg:translate-y-4" : ""}>
-              <CollectiblePlayerCard member={member} />
-            </div>
-          ))}
-        </div>
+        {members.length > 0 ? (
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {members.map((member, idx) => (
+              <div key={member.id} className={idx % 3 === 1 ? "lg:translate-y-4" : ""}>
+                <CollectiblePlayerCard member={member} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="border border-dashed border-[#262523] bg-[#141416] p-8 text-sm text-[#A8A298]">
+            {pick(
+              "Les fiches des membres du bureau seront publiées prochainement.",
+              "Executive board member cards will be published soon."
+            )}
+          </div>
+        )}
 
         {/* Bureau Email & LinkedIn Section */}
         <div className="border-2 border-[#AF0305] bg-[#151517] p-6 sm:p-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">

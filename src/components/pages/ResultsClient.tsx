@@ -38,8 +38,8 @@ export function ResultsClient({
         eyebrow={pick("FEUILLE DE MATCH", "SCOREBOARD")}
         title={pick("Résultats", "Results")}
         subtitle={pick(
-          "Historique des rencontres inter-écoles et matchs officiels. Les scores PLACEHOLDER attendent les données officielles.",
-          "Feed of inter-school fixtures and official club matches. PLACEHOLDER items await verified scores."
+          "Historique des rencontres inter-écoles et matchs officiels d'ENSIAS Sports Club.",
+          "Feed of verified inter-school fixtures and official ENSIAS Sports Club matches."
         )}
       />
 
@@ -73,7 +73,15 @@ export function ResultsClient({
         </div>
 
         <div className="mt-8 space-y-4">
-          {filtered.map((res) => (
+          {filtered.length === 0 ? (
+            <div className="border border-dashed border-[#262523] bg-[#141416] p-8 text-sm text-[#A8A298]">
+              {pick(
+                "Aucun résultat officiel publié pour le moment.",
+                "No verified match results published yet."
+              )}
+            </div>
+          ) : (
+            filtered.map((res) => (
             <article
               key={res.id}
               className="clip-triangle-corner grid items-center gap-4 border-2 border-[#262523] bg-[#151517] p-5 md:grid-cols-12"
@@ -113,7 +121,7 @@ export function ResultsClient({
                 {pick(res.summary_fr, res.summary_en)}
               </div>
             </article>
-          ))}
+          )))}
         </div>
 
         {/* Standings module hidden behind feature flag until a league exists */}

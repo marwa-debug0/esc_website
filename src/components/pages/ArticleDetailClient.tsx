@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import type { ClubEvent } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n/context";
 import { getSportLabel } from "@/lib/i18n/dictionary";
-import { computeEventBadge } from "@/lib/data/repository";
+import { computeEventBadge, isItemVisible } from "@/lib/data/repository";
 import { readDemoStore } from "@/lib/data/demo-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { SportMark, TornCutoutPhoto, TriangleBullet } from "@/components/ui/Marks";
@@ -24,7 +24,11 @@ export function ArticleDetailClient({
     if (isSupabaseConfigured()) return;
     const demo = readDemoStore();
     const found = demo.club_events.find((e) => e.id === eventId);
-    if (found) setEvent(found);
+    if (found && isItemVisible(found, { isEvent: true })) {
+      setEvent(found);
+    } else {
+      setEvent(null);
+    }
   }, [eventId]);
 
   if (!event) {

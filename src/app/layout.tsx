@@ -33,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className={`${barlowCondensed.variable} ${ibmPlexSans.variable}`}>
+    <html lang="en" className={`${barlowCondensed.variable} ${ibmPlexSans.variable}`}>
       <body className="min-h-screen bg-[#0B0B0C] text-[#F3EFE6] antialiased selection:bg-[#AF0305] selection:text-[#F3EFE6]">
         <LanguageProvider>
           <div className="poster-grain pointer-events-none fixed inset-0 z-[1] opacity-60" aria-hidden="true" />

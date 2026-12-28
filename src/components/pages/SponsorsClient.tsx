@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { ClubStat, SponsorItem } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n/context";
-import { isItemVisible, submitSponsorInquiry } from "@/lib/data/repository";
+import { isItemVisible, isPlaceholderItem, submitSponsorInquiry } from "@/lib/data/repository";
 import { readDemoStore } from "@/lib/data/demo-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { PageHero } from "@/components/ui/PageHero";
@@ -32,7 +32,7 @@ export function SponsorsClient({
     setSponsors(demo.sponsors.filter((s) => isItemVisible(s)));
   }, []);
 
-  const realStats = stats.filter((s) => s.is_real);
+  const realStats = stats.filter((s) => s.is_real && !isPlaceholderItem(s));
 
   const deliverables = [
     {
@@ -103,6 +103,7 @@ export function SponsorsClient({
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 space-y-14">
         {/* Verified Numbers */}
+        {realStats.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {realStats.map((st) => (
             <div key={st.id} className="border-2 border-[#262523] bg-[#151517] p-5">
@@ -115,6 +116,7 @@ export function SponsorsClient({
             </div>
           ))}
         </div>
+        )}
 
         {/* What Sponsors Get + PDF Pack */}
         <div className="grid gap-8 lg:grid-cols-12">
@@ -237,27 +239,34 @@ export function SponsorsClient({
           </div>
         </div>
 
-        {/* Current Sponsor Slots */}
+        {/* Current Sponsors */}
+        {sponsors.length > 0 && (
         <div>
           <h2 className="font-display text-2xl font-black uppercase text-[#F3EFE6]">
-            {pick("Emplacements Partenaires", "Partner Slots")}
+            {pick("Nos Partenaires", "Our Partners")}
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {sponsors.map((sp) => (
               <div
                 key={sp.id}
-                className="border border-dashed border-[#262523] bg-[#0B0B0C] p-4"
+                className="flex items-center justify-between border border-[#262523] bg-[#0B0B0C] p-4"
               >
-                <div className="font-display text-xl font-black uppercase text-[#F3EFE6]">
-                  {sp.name}
+                <div>
+                  <div className="font-display text-xl font-black uppercase text-[#F3EFE6]">
+                    {sp.name}
+                  </div>
+                  <p className="mt-1 text-xs text-[#A8A298]">
+                    {pick(sp.tagline_fr, sp.tagline_en)}
+                  </p>
                 </div>
-                <p className="mt-1 text-xs text-[#A8A298]">
-                  {pick(sp.tagline_fr, sp.tagline_en)}
-                </p>
+                {sp.logo_url && (
+                  <img src={sp.logo_url} alt={sp.name} className="h-10 w-auto object-contain" />
+                )}
               </div>
             ))}
           </div>
         </div>
+        )}
       </section>
     </div>
   );

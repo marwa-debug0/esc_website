@@ -32,9 +32,6 @@ function JerseyPlaceholderVisual({
         <span className="rounded bg-[#151517] px-2 py-0.5 text-[#F3EFE6]">
           {kit.season_year}
         </span>
-        <span className="border border-[#F3EFE6]/25 bg-[#0B0B0C]/90 px-2 py-0.5">
-          PHOTO PLACEHOLDER
-        </span>
       </div>
 
       {/* Stylized Jersey Silhouette colored with the kit's real palette */}
@@ -161,6 +158,14 @@ export function KitsClient({ initialKits }: { initialKits: ClubKit[] }) {
         </div>
 
         {/* Kits Grouped by Year */}
+        {visibleYears.length === 0 ? (
+          <div className="border border-dashed border-[#262523] bg-[#141416] p-8 text-sm text-[#A8A298]">
+            {pick(
+              "Les tenues officielles de chaque saison seront ajoutées prochainement.",
+              "Official club kits for each season will be published soon."
+            )}
+          </div>
+        ) : (
         <div className="space-y-16">
           {visibleYears.map((yr) => {
             const yearKits = kits.filter((k) => k.season_year === yr);
@@ -266,6 +271,7 @@ export function KitsClient({ initialKits }: { initialKits: ClubKit[] }) {
             );
           })}
         </div>
+        )}
       </section>
     </div>
   );

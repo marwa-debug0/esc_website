@@ -16,7 +16,7 @@ import type {
 import { SPORTS_META } from "@/data/seed";
 import { useLanguage } from "@/lib/i18n/context";
 import { getSportLabel } from "@/lib/i18n/dictionary";
-import { computeEventBadge, isItemVisible } from "@/lib/data/repository";
+import { computeEventBadge, isItemVisible, isPlaceholderItem } from "@/lib/data/repository";
 import { readDemoStore } from "@/lib/data/demo-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { CourtLinesCanvas } from "./CourtLinesCanvas";
@@ -27,7 +27,7 @@ interface HomeClientProps {
   initialData: {
     events: ClubEvent[];
     weeklySlots: WeeklySlot[];
-    matchOfWeek: MatchOfWeek;
+    matchOfWeek: MatchOfWeek | null;
     boardMembers: BoardMember[];
     sponsors: SponsorItem[];
     albums: GalleryAlbum[];
@@ -36,10 +36,11 @@ interface HomeClientProps {
   };
 }
 
-function useCountdown(targetIso: string) {
+function useCountdown(targetIso: string | null) {
   const [diff, setDiff] = useState<number | null>(null);
 
   useEffect(() => {
+    if (!targetIso) return;
     const tick = () => {
       setDiff(Math.max(0, new Date(targetIso).getTime() - Date.now()));
     };
@@ -48,7 +49,7 @@ function useCountdown(targetIso: string) {
     return () => clearInterval(id);
   }, [targetIso]);
 
-  if (diff === null) {
+  if (!targetIso || diff === null) {
     return { days: 0, hours: 0, mins: 0, secs: 0, isZero: false, ready: false };
   }
 
@@ -73,27 +74,46 @@ export function HomeClient({ initialData }: HomeClientProps) {
     setData({
       events: demo.club_events.filter((e) => isItemVisible(e, { isEvent: true })),
       weeklySlots: demo.weekly_slots.filter((s) => isItemVisible(s)),
-      matchOfWeek:
-        demo.match_of_week.find((m) => isItemVisible(m)) ?? initialData.matchOfWeek,
+      matchOfWeek: demo.match_of_week.find((m) => isItemVisible(m)) ?? null,
       boardMembers: demo.board_members
         .filter((b) => isItemVisible(b))
         .sort((a, b) => a.sort_order - b.sort_order),
       sponsors: demo.sponsors.filter((s) => isItemVisible(s)),
       albums: demo.gallery_albums.filter((a) => isItemVisible(a)),
       teams: demo.school_teams.filter((tm) => isItemVisible(tm)),
-      stats: demo.club_stats.sort((a, b) => a.sort_order - b.sort_order),
+      stats: demo.club_stats
+        .filter((st) => !isPlaceholderItem(st))
+        .sort((a, b) => a.sort_order - b.sort_order),
     });
   }, [initialData]);
 
-  const countdown = useCountdown(data.matchOfWeek.kickoff_at);
+  const motw = data.matchOfWeek && isItemVisible(data.matchOfWeek) ? data.matchOfWeek : null;
+  const countdown = useCountdown(motw?.kickoff_at ?? null);
 
   const activeEvents = useMemo(
     () => data.events.filter((ev) => isItemVisible(ev, { isEvent: true })).slice(0, 6),
     [data.events]
   );
 
-  const boysTeams = data.teams.filter((tm) => tm.gender === "boys");
-  const girlsTeams = data.teams.filter((tm) => tm.gender === "girls");
+  const visibleBoards = useMemo(
+    () => data.boardMembers.filter((b) => isItemVisible(b)),
+    [data.boardMembers]
+  );
+  const visibleSponsors = useMemo(
+    () => data.sponsors.filter((s) => isItemVisible(s)),
+    [data.sponsors]
+  );
+  const realStats = useMemo(
+    () => data.stats.filter((st) => st.is_real && !isPlaceholderItem(st)),
+    [data.stats]
+  );
+  const pendingStats = useMemo(
+    () => data.stats.filter((st) => !st.is_real && !isPlaceholderItem(st)),
+    [data.stats]
+  );
+
+  const boysTeams = data.teams.filter((tm) => isItemVisible(tm) && tm.gender === "boys");
+  const girlsTeams = data.teams.filter((tm) => isItemVisible(tm) && tm.gender === "girls");
   const activeSportMeta =
     SPORTS_META.find((s) => s.key === activeSport) ?? SPORTS_META[0];
 
@@ -197,6 +217,7 @@ export function HomeClient({ initialData }: HomeClientProps) {
       {/* ================================================================= */}
       {/* 2. CURRENT EVENTS — Clean Editorial Schedule Feed                 */}
       {/* ================================================================= */}
+      {activeEvents.length > 0 && (
       <div id="hero-court-zone" className="relative overflow-hidden">
         <CourtLinesCanvas />
 
@@ -305,10 +326,12 @@ export function HomeClient({ initialData }: HomeClientProps) {
           </div>
         </section>
       </div>
+      )}
 
       {/* ================================================================= */}
       {/* 3. MATCH OF THE WEEK                                              */}
       {/* ================================================================= */}
+      {motw && (
       <section aria-labelledby="heading-motw" className="relative z-10 border-t border-[#262523] bg-[#141416] py-16 sm:py-24">
         <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 sm:px-10 lg:grid-cols-12 lg:px-14">
           <div className="space-y-6 lg:col-span-7">
@@ -317,7 +340,7 @@ export function HomeClient({ initialData }: HomeClientProps) {
                 {t.motw.eyebrow}
               </span>
               <span className="rounded-full border border-[#262523] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#A8A298]">
-                {data.matchOfWeek.is_recap ? t.motw.recapBadge : t.motw.previewBadge}
+                {motw.is_recap ? t.motw.recapBadge : t.motw.previewBadge}
               </span>
             </div>
 
@@ -325,19 +348,19 @@ export function HomeClient({ initialData }: HomeClientProps) {
               id="heading-motw"
               className="font-display text-4xl font-extrabold uppercase leading-[0.94] text-[#F3EFE6] sm:text-6xl"
             >
-              {data.matchOfWeek.home_team}{" "}
+              {motw.home_team}{" "}
               <span className="text-[#AF0305]">VS</span>{" "}
-              {data.matchOfWeek.away_team}
+              {motw.away_team}
             </h2>
 
             <p className="flex items-center gap-2 text-sm text-[#A8A298]">
-              <SportMark sport={data.matchOfWeek.sport} className="h-5 w-5 text-[#AF0305]" />
-              <span>{getSportLabel(data.matchOfWeek.sport, locale)}</span>
+              <SportMark sport={motw.sport} className="h-5 w-5 text-[#AF0305]" />
+              <span>{getSportLabel(motw.sport, locale)}</span>
               <span>•</span>
-              <span>{pick(data.matchOfWeek.venue_fr, data.matchOfWeek.venue_en)}</span>
+              <span>{pick(motw.venue_fr, motw.venue_en)}</span>
             </p>
 
-            {!data.matchOfWeek.is_recap ? (
+            {!motw.is_recap ? (
               <div className="space-y-2">
                 <div className="text-xs font-bold tracking-[0.2em] uppercase text-[#AF0305]">
                   {t.motw.countdownLabel}
@@ -371,22 +394,22 @@ export function HomeClient({ initialData }: HomeClientProps) {
               </div>
             ) : (
               <div className="inline-block rounded-lg border border-[#AF0305] bg-[#0B0B0C] px-6 py-3 font-display text-4xl font-extrabold text-[#F3EFE6]">
-                {data.matchOfWeek.home_score} — {data.matchOfWeek.away_score}
+                {motw.home_score} — {motw.away_score}
               </div>
             )}
 
             <p className="max-w-xl text-sm leading-relaxed text-[#E6E1D6]/85 sm:text-base">
-              {data.matchOfWeek.is_recap
-                ? pick(data.matchOfWeek.recap_fr, data.matchOfWeek.recap_en)
-                : pick(data.matchOfWeek.preview_fr, data.matchOfWeek.preview_en)}
+              {motw.is_recap
+                ? pick(motw.recap_fr, motw.recap_en)
+                : pick(motw.preview_fr, motw.preview_en)}
             </p>
           </div>
 
           <div className="lg:col-span-5 space-y-4">
             <div className="relative overflow-hidden rounded-2xl border border-[#262523] bg-[#0B0B0C]">
               <img
-                src={data.matchOfWeek.image_url || "/images/ensias-courts.jpg"}
-                alt={pick(data.matchOfWeek.title_fr, data.matchOfWeek.title_en)}
+                src={motw.image_url || "/images/ensias-courts.jpg"}
+                alt={pick(motw.title_fr, motw.title_en)}
                 loading="lazy"
                 className="aspect-[4/3] w-full object-cover opacity-85"
               />
@@ -394,24 +417,28 @@ export function HomeClient({ initialData }: HomeClientProps) {
                 aria-hidden="true"
                 className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C] via-transparent to-transparent"
               />
-              <div className="absolute bottom-4 left-4 right-4">
-                <span className="inline-block rounded-full bg-[#AF0305] px-3 py-0.5 text-[11px] font-bold tracking-widest uppercase text-white">
-                  {t.motw.potm}
-                </span>
-                <div className="mt-1.5 font-display text-2xl font-extrabold uppercase text-[#F3EFE6]">
-                  {data.matchOfWeek.player_of_match_name}
+              {motw.player_of_match_name &&
+                !motw.player_of_match_name.toUpperCase().includes("PLACEHOLDER") && (
+                <div className="absolute bottom-4 left-4 right-4">
+                  <span className="inline-block rounded-full bg-[#AF0305] px-3 py-0.5 text-[11px] font-bold tracking-widest uppercase text-white">
+                    {t.motw.potm}
+                  </span>
+                  <div className="mt-1.5 font-display text-2xl font-extrabold uppercase text-[#F3EFE6]">
+                    {motw.player_of_match_name}
+                  </div>
+                  <p className="text-xs text-[#E6E1D6]/80">
+                    {pick(
+                      motw.player_of_match_note_fr,
+                      motw.player_of_match_note_en
+                    )}
+                  </p>
                 </div>
-                <p className="text-xs text-[#E6E1D6]/80">
-                  {pick(
-                    data.matchOfWeek.player_of_match_note_fr,
-                    data.matchOfWeek.player_of_match_note_en
-                  )}
-                </p>
-              </div>
+              )}
             </div>
           </div>
         </div>
       </section>
+      )}
 
       {/* ================================================================= */}
       {/* 4. PICK YOUR SPORT — Interactive Lineup                           */}
@@ -500,8 +527,9 @@ export function HomeClient({ initialData }: HomeClientProps) {
       </section>
 
       {/* ================================================================= */}
-      {/* 5. NUMBERS — Real Numbers + Editable Placeholders                 */}
+      {/* 5. NUMBERS — Real Numbers                                         */}
       {/* ================================================================= */}
+      {(realStats.length > 0 || pendingStats.length > 0) && (
       <section aria-labelledby="heading-numbers" className="bg-[#F3EFE6] py-16 text-[#0B0B0C] sm:py-20">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14">
           <div className="pb-8">
@@ -516,10 +544,9 @@ export function HomeClient({ initialData }: HomeClientProps) {
             </h2>
           </div>
 
+          {realStats.length > 0 && (
           <div className="grid divide-y divide-[#0B0B0C]/20 border-y border-[#0B0B0C] sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">
-            {data.stats
-              .filter((st) => st.is_real)
-              .map((st) => (
+            {realStats.map((st) => (
                 <div key={st.id} className="p-6">
                   <div className="font-display text-6xl font-extrabold leading-none text-[#0B0B0C]">
                     {st.value_display}
@@ -530,12 +557,11 @@ export function HomeClient({ initialData }: HomeClientProps) {
                 </div>
               ))}
           </div>
+          )}
 
-          {data.stats.some((st) => !st.is_real) && (
+          {pendingStats.length > 0 && (
             <div className="mt-5 flex flex-wrap gap-3 text-xs font-medium">
-              {data.stats
-                .filter((st) => !st.is_real)
-                .map((st) => (
+              {pendingStats.map((st) => (
                   <span
                     key={st.id}
                     className="rounded-full border border-dashed border-[#0B0B0C]/35 px-4 py-1.5 text-[#0B0B0C]/75"
@@ -548,6 +574,7 @@ export function HomeClient({ initialData }: HomeClientProps) {
           )}
         </div>
       </section>
+      )}
 
       {/* ================================================================= */}
       {/* 6. PHOTO MOMENT                                                   */}
@@ -662,6 +689,7 @@ export function HomeClient({ initialData }: HomeClientProps) {
       {/* ================================================================= */}
       {/* 7. SCHOOL TEAMS — Equal Billing Boys & Girls                      */}
       {/* ================================================================= */}
+      {(boysTeams.length > 0 || girlsTeams.length > 0) && (
       <section aria-labelledby="heading-teams" className="border-t border-[#262523]">
         <div className="grid md:grid-cols-2">
           <div className="bg-[#141416] px-6 py-14 sm:px-12 sm:py-20">
@@ -731,10 +759,12 @@ export function HomeClient({ initialData }: HomeClientProps) {
           </div>
         </div>
       </section>
+      )}
 
       {/* ================================================================= */}
       {/* 8. MEET THE BOARD — Collectible Flip Cards                        */}
       {/* ================================================================= */}
+      {visibleBoards.length > 0 && (
       <section aria-labelledby="heading-board" className="border-t border-[#262523] bg-[#0B0B0C] py-16 sm:py-24">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -754,17 +784,18 @@ export function HomeClient({ initialData }: HomeClientProps) {
               href="/board"
               className="rounded-full bg-[#AF0305] px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#D61F22]"
             >
-              {t.board.cta} ({data.boardMembers.length})
+              {t.board.cta} ({visibleBoards.length})
             </Link>
           </div>
 
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {data.boardMembers.slice(0, 6).map((member) => (
+            {visibleBoards.slice(0, 6).map((member) => (
               <CollectiblePlayerCard key={member.id} member={member} />
             ))}
           </div>
         </div>
       </section>
+      )}
 
       {/* ================================================================= */}
       {/* 9. JOIN IN 3 STEPS                                                */}
@@ -811,6 +842,7 @@ export function HomeClient({ initialData }: HomeClientProps) {
       {/* ================================================================= */}
       {/* 10. SPONSORS STRIP                                                */}
       {/* ================================================================= */}
+      {visibleSponsors.length > 0 && (
       <section aria-labelledby="heading-sponsors" className="border-t border-[#262523] bg-[#141416] py-14">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -834,7 +866,7 @@ export function HomeClient({ initialData }: HomeClientProps) {
           </div>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            {data.sponsors.map((sp) => (
+            {visibleSponsors.map((sp) => (
               <div
                 key={sp.id}
                 className="flex items-center justify-between rounded-xl border border-dashed border-[#262523] bg-[#0B0B0C] p-4"
@@ -859,6 +891,7 @@ export function HomeClient({ initialData }: HomeClientProps) {
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

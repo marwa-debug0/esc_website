@@ -115,6 +115,7 @@ export function TeamsClient({
         </div>
 
         {/* Haikyuu-Style Player Performance Cards */}
+        {filteredPlayers.length > 0 && (
         <div>
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#262523] pb-3">
             <div>
@@ -140,8 +141,10 @@ export function TeamsClient({
             ))}
           </div>
         </div>
+        )}
 
         {/* School Squads Summary */}
+        {filteredTeams.length > 0 ? (
         <div>
           <h2 className="mb-6 flex items-center gap-2 font-display text-3xl font-black italic uppercase text-[#F3EFE6]">
             <TriangleBullet className="h-3 w-3 text-[#AF0305]" />
@@ -218,6 +221,14 @@ export function TeamsClient({
             ))}
           </div>
         </div>
+        ) : filteredPlayers.length === 0 ? (
+          <div className="border border-dashed border-[#262523] bg-[#141416] p-8 text-sm text-[#A8A298]">
+            {pick(
+              "Les sélections officielles de cette saison seront publiées prochainement.",
+              "Official squads for this season will be published soon."
+            )}
+          </div>
+        ) : null}
       </section>
     </div>
   );

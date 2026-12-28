@@ -29,10 +29,38 @@ export type ContentTable =
   | "team_players"
   | "club_kits";
 
+export function isPlaceholderItem(item: unknown): boolean {
+  if (!item || typeof item !== "object") return false;
+  const record = item as Record<string, unknown>;
+  if (record.is_placeholder === true) return true;
+  return Object.values(record).some((val) => {
+    if (typeof val === "string") {
+      return val.toUpperCase().includes("PLACEHOLDER");
+    }
+    if (Array.isArray(val)) {
+      return val.some((entry) =>
+        typeof entry === "string"
+          ? entry.toUpperCase().includes("PLACEHOLDER")
+          : isPlaceholderItem(entry)
+      );
+    }
+    if (val && typeof val === "object") {
+      return isPlaceholderItem(val);
+    }
+    return false;
+  });
+}
+
 export function isItemVisible(
-  item: { is_published?: boolean; starts_at?: string | null; ends_at?: string | null },
-  options: { isEvent?: boolean; includeDrafts?: boolean } = {}
+  item: {
+    is_published?: boolean;
+    starts_at?: string | null;
+    ends_at?: string | null;
+    is_placeholder?: boolean;
+  },
+  options: { isEvent?: boolean; includeDrafts?: boolean; includePlaceholders?: boolean } = {}
 ): boolean {
+  if (!options.includePlaceholders && isPlaceholderItem(item)) return false;
   if (!options.includeDrafts && item.is_published === false) return false;
   if (options.includeDrafts) return true;
 

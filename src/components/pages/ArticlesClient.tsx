@@ -34,6 +34,14 @@ export function ArticlesClient({ initialEvents }: { initialEvents: ClubEvent[] }
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+        {events.length === 0 ? (
+          <div className="border border-dashed border-[#262523] bg-[#141416] p-8 text-sm text-[#A8A298]">
+            {pick(
+              "Aucun événement ou article publié pour le moment.",
+              "No events or articles published yet."
+            )}
+          </div>
+        ) : (
         <div className="grid gap-10 md:grid-cols-2">
           {events.map((ev, idx) => {
             const badge = computeEventBadge(ev);
@@ -95,6 +103,7 @@ export function ArticlesClient({ initialEvents }: { initialEvents: ClubEvent[] }
             );
           })}
         </div>
+        )}
       </section>
     </div>
   );
