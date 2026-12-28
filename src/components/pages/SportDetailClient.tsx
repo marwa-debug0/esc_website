@@ -187,11 +187,10 @@ export function SportDetailClient({
                   className="border-2 border-[#262523] bg-[#151517] p-5 space-y-2"
                 >
                   <span
-                    className={`inline-block px-2.5 py-0.5 font-display text-xs font-black uppercase tracking-wider ${
-                      tm.gender === "girls"
-                        ? "bg-[#F3EFE6] text-[#0B0B0C]"
-                        : "bg-[#AF0305] text-white"
-                    }`}
+                    className={`inline-block px-2.5 py-0.5 font-display text-xs font-black uppercase tracking-wider ${tm.gender === "girls"
+                      ? "bg-[#F3EFE6] text-[#0B0B0C]"
+                      : "bg-[#AF0305] text-white"
+                      }`}
                   >
                     {tm.gender === "girls" ? pick("Équipe Filles", "Girls' Team") : pick("Équipe Garçons", "Boys' Team")}
                   </span>
