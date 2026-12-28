@@ -34,10 +34,9 @@ export function BoardClient({ initialMembers }: { initialMembers: BoardMember[] 
           "Les étudiantes et étudiants qui font tourner ENSIAS Sports Club chaque semaine.",
           "The students running ENSIAS Sports Club every week."
         )}
-        stamp="ENSIAS T3ICH"
       />
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 space-y-14">
+      <section className="px-5 py-12 sm:px-10 sm:py-16 space-y-14">
         {members.length > 0 ? (
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {members.map((member, idx) => (

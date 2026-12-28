@@ -274,7 +274,7 @@ export default function JoinPage() {
           "Ambiance chaleureuse sur le campus, engagement sérieux en match. Envoie un message et viens jouer dès cette semaine.",
           "Warm welcome on campus, serious grit on matchday. Send a message and come play this week."
         )}
-        stamp="ENSIAS T3ICH"
+        stamp=""
       />
       <Suspense fallback={<div className="p-10 text-center text-sm text-[#A8A298]">Loading...</div>}>
         <JoinFormContent />

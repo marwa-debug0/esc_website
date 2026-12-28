@@ -6,13 +6,13 @@ import { useLanguage } from "@/lib/i18n/context";
 import { getSportLabel } from "@/lib/i18n/dictionary";
 import { EagleMark, SportMark } from "@/components/ui/Marks";
 
-function HaikyuuRadarChart({
+export function HaikyuuRadarChart({
   stats,
-  accentColor,
+  accentColor = "#E02722",
   locale,
 }: {
   stats: PlayerAbilityStat[];
-  accentColor: string;
+  accentColor?: string;
   locale: "fr" | "en";
 }) {
   const safeStats =
@@ -165,7 +165,7 @@ export function TeamPlayerCard({ player }: { player: TeamPlayer }) {
   const [flipped, setFlipped] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
-  const accent = player.accent_color || "#AF0305";
+  const accent = "#E02722";
 
   const handleMouseMove = (e: MouseEvent<HTMLButtonElement>) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -245,7 +245,6 @@ export function TeamPlayerCard({ player }: { player: TeamPlayer }) {
                     <circle cx="150" cy="82" r="30" fill="#F3EFE6" opacity="0.22" />
                     <path d="M84 220 C92 142, 208 142, 216 220 Z" fill="#F3EFE6" opacity="0.22" />
                   </svg>
-                  <div className="halftone-overlay pointer-events-none absolute inset-0" />
                   <div className="relative z-10 flex items-center justify-between">
                     <EagleMark className="h-6 w-7" />
                   </div>
@@ -269,21 +268,22 @@ export function TeamPlayerCard({ player }: { player: TeamPlayer }) {
 
             {/* Player Name + Position */}
             <div className="space-y-1.5">
-              <div className="font-display text-xs font-extrabold tracking-[0.16em] uppercase" style={{ color: accent }}>
-                {pick("POSTE :", "POSITION:")} {pick(player.position_fr, player.position_en)}
+              <div className="inline-flex items-center gap-1.5 rounded bg-[#E02722] px-2.5 py-0.5 font-display text-xs font-black tracking-[0.14em] uppercase text-[#FFFFFF]">
+                <span>{pick("POSTE :", "POSITION:")}</span>
+                <span>{pick(player.position_fr, player.position_en)}</span>
               </div>
-              <h3 className="truncate font-display text-2xl font-black uppercase leading-none text-[#F3EFE6]">
+              <h3 className="truncate font-anton text-3xl uppercase leading-none text-[#F4F0E8]">
                 {player.name}
               </h3>
-              <p className="line-clamp-2 text-xs leading-relaxed text-[#A8A298]">
+              <p className="line-clamp-2 text-xs leading-relaxed text-[#F4F0E8]/70">
                 {pick(player.bio_fr, player.bio_en)}
               </p>
             </div>
 
             {/* Signature Weapon Footer */}
-            <div className="mt-2 flex items-center justify-between border-t border-[#262523] pt-2.5 text-[11px]">
-              <span className="truncate font-medium text-[#F3EFE6]/85">
-                ⚡ {pick(player.signature_move_fr, player.signature_move_en)}
+            <div className="mt-2 flex items-center justify-between border-t border-[#F4F0E8]/15 pt-2.5 text-[11px]">
+              <span className="truncate font-medium text-[#F4F0E8]/85">
+                {pick(player.signature_move_fr, player.signature_move_en)}
               </span>
             </div>
           </div>
@@ -304,10 +304,7 @@ export function TeamPlayerCard({ player }: { player: TeamPlayer }) {
                     ENSIAS {getSportLabel(player.sport, locale)} • {player.promo} • #{player.jersey_number || "00"}
                   </div>
                 </div>
-                <span
-                  className="shrink-0 rounded px-2 py-0.5 font-display text-xs font-black uppercase text-white"
-                  style={{ backgroundColor: accent }}
-                >
+                <span className="shrink-0 rounded bg-[#E02722] px-2.5 py-0.5 font-display text-xs font-black uppercase text-white">
                   {pick(player.position_fr, player.position_en)}
                 </span>
               </div>

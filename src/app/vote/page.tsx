@@ -109,7 +109,7 @@ export default function VotePage() {
           "Soutiens l'athlète qui a marqué le terrain ce mois-ci. Un vote par personne.",
           "Back the student who owned the court this month. One vote per person."
         )}
-        stamp="ENSIAS T3ICH"
+        stamp=""
       />
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 space-y-10">

@@ -56,6 +56,47 @@ export function HomeClient({ initialData }: HomeClientProps) {
   const [data, setData] = useState(initialData);
   const [activeSport, setActiveSport] = useState<SportKey>("volleyball");
   const [mounted, setMounted] = useState(false);
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [slidePaused, setSlidePaused] = useState(false);
+
+  const gallerySlides = useMemo(
+    () => [
+      {
+        src: "/images/ensias-football-court.jpg",
+        alt: t.photoAlts.footballCourt,
+        caption: pick("Matchs sur le terrain ENSIAS", "Pickup runs on the ENSIAS court"),
+      },
+      {
+        src: "/images/ensias-outdoor-courts-aerial.jpg",
+        alt: t.photoAlts.courtsAerial,
+        caption: pick("Vue aérienne des terrains extérieurs", "Aerial view of the outdoor courts"),
+      },
+      {
+        src: "/images/basketball-layup-sunset.jpg",
+        alt: t.photoAlts.basketballLayup,
+        caption: pick("Basket au coucher du soleil", "Sunset basketball session"),
+      },
+      {
+        src: "/images/basketball-rebound-watch.jpg",
+        alt: t.photoAlts.basketballRebound,
+        caption: pick("L'énergie autour du terrain", "Energy around the court"),
+      },
+      {
+        src: "/images/basketball-jump-shots.jpg",
+        alt: t.photoAlts.basketballShots,
+        caption: pick("Tirs et rebonds en fin de journée", "After-class buckets and rebounds"),
+      },
+    ],
+    [t.photoAlts, pick]
+  );
+
+  useEffect(() => {
+    if (slidePaused) return;
+    const id = setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % gallerySlides.length);
+    }, 3800);
+    return () => clearInterval(id);
+  }, [slidePaused, gallerySlides.length]);
 
   useEffect(() => {
     setMounted(true);
@@ -447,7 +488,7 @@ export function HomeClient({ initialData }: HomeClientProps) {
                         </p>
                       </Link>
 
-                      <div className="flex flex-col gap-2 text-xs text-[#F4F0E8]/65 sm:col-span-4 sm:items-end">
+                      <div className="flex flex-col gap-2 text-xs text-[#F4F0E8]/65 sm:col-span-4 sm:items-end sm:pr-8">
                         {ev.starts_at && mounted && (
                           <span className="font-display text-sm font-bold uppercase tracking-wider text-[#F4F0E8]">
                             {formatEventDate(ev.starts_at, locale)}
@@ -628,86 +669,89 @@ export function HomeClient({ initialData }: HomeClientProps) {
             </Link>
           </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-12 md:items-center">
-            <div className="relative md:col-span-6 lg:col-span-5">
-              <div aria-hidden="true" className="absolute -inset-2 -rotate-2 rounded-[6px] bg-[#E02722]" />
-              <div className="relative overflow-hidden rounded-[6px] border-2 border-[#0C1013] bg-[#15181C] -rotate-1">
+          {/* Moving Slideshow */}
+          <div
+            className="mt-10 space-y-5"
+            onMouseEnter={() => setSlidePaused(true)}
+            onMouseLeave={() => setSlidePaused(false)}
+          >
+            <div className="relative h-[320px] w-full overflow-hidden rounded-[12px] border-2 border-[#E02722]/60 bg-[#15181C] sm:h-[460px] lg:h-[540px]">
+              {gallerySlides.map((slide, i) => (
                 <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-2 left-8 z-20 h-5 w-20 -rotate-3 bg-[#F4F0E8]/90 opacity-85"
-                />
-                <div className="relative h-[320px] w-full sm:h-[400px]">
+                  key={slide.src}
+                  aria-hidden={i !== slideIdx}
+                  className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+                    i === slideIdx ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+                  }`}
+                >
                   <Image
-                    src="/images/ensias-football-court.jpg"
-                    alt={t.photoAlts.footballCourt}
+                    src={slide.src}
+                    alt={slide.alt}
                     fill
-                    sizes="(max-width: 768px) 100vw, 42vw"
-                    className="object-cover"
+                    sizes="100vw"
+                    className="object-cover object-center"
                   />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#0C1013]/85 via-transparent to-transparent"
+                  />
+                  <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-3 sm:bottom-7 sm:left-7 sm:right-7">
+                    <div>
+                      <span className="font-display text-xs font-black tracking-[0.2em] uppercase text-[#E02722]">
+                        0{i + 1} / 0{gallerySlides.length}
+                      </span>
+                      <p className="mt-0.5 font-anton text-2xl uppercase leading-none text-[#F4F0E8] sm:text-4xl">
+                        {slide.caption}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between border-t border-[#F4F0E8]/15 bg-[#0C1013] px-4 py-2.5">
-                  <span className="font-display text-xs font-black tracking-[0.2em] uppercase text-[#E02722]">
-                    ENSIAS COURTS · RABAT
-                  </span>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#F4F0E8]/70">
-                    {pick("Terrain toujours actif", "Always live")}
-                  </span>
-                </div>
-              </div>
+              ))}
+
+              {/* Prev / Next Controls */}
+              <button
+                type="button"
+                aria-label={pick("Photo précédente", "Previous photo")}
+                onClick={() =>
+                  setSlideIdx((prev) => (prev - 1 + gallerySlides.length) % gallerySlides.length)
+                }
+                className="absolute top-1/2 left-3 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#F4F0E8]/30 bg-[#0C1013]/75 text-lg font-bold text-[#F4F0E8] transition-colors hover:border-[#E02722] hover:bg-[#E02722] sm:left-5 sm:h-12 sm:w-12"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                aria-label={pick("Photo suivante", "Next photo")}
+                onClick={() => setSlideIdx((prev) => (prev + 1) % gallerySlides.length)}
+                className="absolute top-1/2 right-3 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#F4F0E8]/30 bg-[#0C1013]/75 text-lg font-bold text-[#F4F0E8] transition-colors hover:border-[#E02722] hover:bg-[#E02722] sm:right-5 sm:h-12 sm:w-12"
+              >
+                →
+              </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-5 sm:gap-6 md:col-span-6 lg:col-span-7">
-              <div className="relative mt-2 rotate-1">
-                <div aria-hidden="true" className="absolute -inset-1.5 rotate-2 rounded-[6px] bg-[#F4F0E8]" />
-                <div className="relative h-44 overflow-hidden rounded-[6px] border-2 border-[#0C1013] bg-[#15181C] sm:h-52">
+            {/* Thumbnail / Dot Strip */}
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {gallerySlides.map((slide, i) => (
+                <button
+                  key={slide.src}
+                  type="button"
+                  onClick={() => setSlideIdx(i)}
+                  aria-label={`${pick("Voir photo", "View photo")} ${i + 1}`}
+                  className={`relative h-14 w-24 overflow-hidden rounded-[6px] border-2 transition-all sm:h-16 sm:w-28 ${
+                    i === slideIdx
+                      ? "border-[#E02722] scale-105 opacity-100"
+                      : "border-[#F4F0E8]/20 opacity-50 hover:opacity-85"
+                  }`}
+                >
                   <Image
-                    src="/images/ensias-outdoor-courts-aerial.jpg"
-                    alt={t.photoAlts.courtsAerial}
+                    src={slide.src}
+                    alt=""
                     fill
-                    sizes="(max-width: 768px) 50vw, 28vw"
+                    sizes="120px"
                     className="object-cover"
                   />
-                </div>
-              </div>
-
-              <div className="relative -mt-1 -rotate-2">
-                <div aria-hidden="true" className="absolute -inset-1.5 -rotate-2 rounded-[6px] bg-[#E02722]" />
-                <div className="relative h-44 overflow-hidden rounded-[6px] border-2 border-[#0C1013] bg-[#15181C] sm:h-52">
-                  <Image
-                    src="/images/basketball-layup-sunset.jpg"
-                    alt={t.photoAlts.basketballLayup}
-                    fill
-                    sizes="(max-width: 768px) 50vw, 28vw"
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-
-              <div className="relative -rotate-1">
-                <div aria-hidden="true" className="absolute -inset-1.5 rotate-1 rounded-[6px] bg-[#F4F0E8]/35" />
-                <div className="relative h-44 overflow-hidden rounded-[6px] border-2 border-[#F4F0E8]/30 bg-[#15181C] sm:h-52">
-                  <Image
-                    src="/images/basketball-rebound-watch.jpg"
-                    alt={t.photoAlts.basketballRebound}
-                    fill
-                    sizes="(max-width: 768px) 50vw, 28vw"
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-
-              <div className="relative mt-2 rotate-2">
-                <div aria-hidden="true" className="absolute -inset-1.5 -rotate-2 rounded-[6px] bg-[#F4F0E8]/90" />
-                <div className="relative h-44 overflow-hidden rounded-[6px] border-2 border-[#0C1013] bg-[#15181C] sm:h-52">
-                  <Image
-                    src="/images/basketball-jump-shots.jpg"
-                    alt={t.photoAlts.basketballShots}
-                    fill
-                    sizes="(max-width: 768px) 50vw, 28vw"
-                    className="object-cover"
-                  />
-                </div>
-              </div>
+                </button>
+              ))}
             </div>
           </div>
         </div>

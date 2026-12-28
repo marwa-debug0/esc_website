@@ -18,18 +18,18 @@ export function PageHero({
     <section className="esc-poster-hero relative overflow-hidden rounded-[12px] border border-black/30 bg-[#0C1013] px-6 py-14 text-[#F4F0E8] shadow-[0_24px_60px_rgba(0,0,0,0.4)] sm:px-10 sm:py-20">
       {/* Banner backdrop for inner pages */}
       <Image
-        src="/images/Gg.jpeg"
+        src="/images/page-banner.jpg"
         alt=""
         fill
         sizes="100vw"
-        className="scale-[1.18] object-cover object-center opacity-[0.85]"
+        className="object-cover object-center opacity-100"
       />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(90deg, rgba(12,16,19,0.82) 0%, rgba(12,16,19,0.55) 55%, rgba(12,16,19,0.45) 100%)",
+            "linear-gradient(90deg, rgba(12,16,19,0.72) 0%, rgba(12,16,19,0.35) 55%, rgba(12,16,19,0.45) 100%)",
         }}
       />
 

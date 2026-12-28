@@ -366,7 +366,7 @@ export function getSportLabel(sport: SportKey | "all", locale: Locale): string {
     "ping-pong": { fr: "Ping-Pong", en: "Ping-Pong" },
     badminton: { fr: "Badminton", en: "Badminton" },
     esports: { fr: "Esports", en: "Esports" },
-    billiards: { fr: "Billard", en: "Billiards" },
+    billiards: { fr: "Billard", en: "Pool" },
     chess: { fr: "Échecs", en: "Chess" },
   };
   return map[sport][locale];

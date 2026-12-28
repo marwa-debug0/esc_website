@@ -26,8 +26,7 @@ export function ThisWeekClient({ initialSlots }: { initialSlots: WeeklySlot[] })
     setSlots(demo.weekly_slots.filter((s) => isItemVisible(s)));
   }, []);
 
-  const colorForSport = (sport: SportKey) =>
-    SPORTS_META.find((s) => s.key === sport)?.tag_color ?? "#AF0305";
+  const colorForSport = () => "#E02722";
 
   const visibleSlots = slots.filter(
     (s) => sportFilter === "all" || s.sport === sportFilter
@@ -39,10 +38,9 @@ export function ThisWeekClient({ initialSlots }: { initialSlots: WeeklySlot[] })
         eyebrow={pick("PROGRAMME HEBDO", "WEEKLY BOARD")}
         title={pick("Cette semaine", "This Week")}
         subtitle={pick(
-          "Tableau coloré par discipline et mis à jour en moins de 5 minutes depuis le panneau admin.",
-          "Color-coded by sport and kept up to date from the admin board."
+          "Tous les créneaux ESC de la semaine, mis à jour depuis le panneau admin.",
+          "Every ESC session this week, kept up to date from the admin board."
         )}
-        stamp={pick("TERRAINS OUVERTS", "OPEN COURTS")}
       />
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
@@ -108,7 +106,7 @@ export function ThisWeekClient({ initialSlots }: { initialSlots: WeeklySlot[] })
                     </p>
                   ) : (
                     daySlots.map((slot) => {
-                      const col = colorForSport(slot.sport);
+                      const col = colorForSport();
                       return (
                         <article
                           key={slot.id}

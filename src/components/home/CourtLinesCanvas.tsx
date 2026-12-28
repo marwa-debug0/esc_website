@@ -36,13 +36,13 @@ export function CourtLinesCanvas() {
 
         gsap.to(paths, {
           strokeDashoffset: 0,
-          stagger: 0.14,
-          ease: "none",
+          stagger: 0.05,
+          ease: "power1.out",
           scrollTrigger: {
             trigger: "#hero-court-zone",
-            start: "top top",
-            end: "bottom+=420 top",
-            scrub: 0.7,
+            start: "top 95%",
+            end: "center 35%",
+            scrub: 0.25,
           },
         });
       }, svgRef);
@@ -62,12 +62,9 @@ export function CourtLinesCanvas() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[1200px] w-full opacity-90"
     >
-      {/* Campus outdoor court baseline & sidelines */}
-      <rect
-        x="48"
-        y="36"
-        width="1344"
-        height="1120"
+      {/* Campus outdoor court baseline & left/top/bottom sidelines (no right line overlapping text) */}
+      <path
+        d="M 1180 36 L 48 36 L 48 1156 L 1180 1156"
         stroke="#262523"
         strokeWidth="2"
         className="court-stroke"
@@ -76,7 +73,7 @@ export function CourtLinesCanvas() {
       <line
         x1="48"
         y1="560"
-        x2="1392"
+        x2="1120"
         y2="560"
         stroke="#262523"
         strokeWidth="2"
@@ -84,7 +81,7 @@ export function CourtLinesCanvas() {
       />
       {/* Center jump circle */}
       <circle
-        cx="720"
+        cx="600"
         cy="560"
         r="140"
         stroke="#262523"
@@ -92,17 +89,17 @@ export function CourtLinesCanvas() {
         className="court-stroke"
       />
       <circle
-        cx="720"
+        cx="600"
         cy="560"
         r="46"
-        stroke="#AF0305"
-        strokeOpacity="0.45"
+        stroke="#E02722"
+        strokeOpacity="0.55"
         strokeWidth="2"
         className="court-stroke"
       />
       {/* Upper three-point arc */}
       <path
-        d="M 280 36 L 280 180 A 440 380 0 0 0 1160 180 L 1160 36"
+        d="M 180 36 L 180 180 A 420 360 0 0 0 1020 180 L 1020 36"
         stroke="#262523"
         strokeWidth="2"
         className="court-stroke"
@@ -111,18 +108,10 @@ export function CourtLinesCanvas() {
       <line
         x1="48"
         y1="780"
-        x2="1392"
+        x2="1120"
         y2="780"
-        stroke="#AF0305"
-        strokeOpacity="0.3"
-        strokeWidth="1.5"
-        className="court-stroke"
-      />
-      {/* Diagonal court tactical arrow */}
-      <path
-        d="M 180 960 L 520 820 L 920 980 L 1280 700"
-        stroke="#AF0305"
-        strokeOpacity="0.28"
+        stroke="#E02722"
+        strokeOpacity="0.32"
         strokeWidth="1.5"
         className="court-stroke"
       />

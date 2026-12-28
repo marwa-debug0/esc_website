@@ -124,7 +124,7 @@ export function KitsClient({ initialKits }: { initialKits: ClubKit[] }) {
           "Chaque saison, ses couleurs et son maillot. Parcourez l'historique des tenues d'ENSIAS Sports Club année par année.",
           "Every season, its colors and jersey. Explore ENSIAS Sports Club's kit history year by year."
         )}
-        stamp="ENSIAS T3ICH"
+        stamp=""
       />
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 space-y-12">

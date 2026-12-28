@@ -4,8 +4,8 @@
  * Set to `null` to hide them from public UI.
  */
 export const INSTAGRAM_STATS: { followers: number; posts: number } | null = {
-  followers: 1901,
-  posts: 223,
+  followers: 1953,
+  posts: 226,
 };
 
 export function getRealWhatsAppUrl(): string | null {

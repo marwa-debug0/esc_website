@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { ClubStat, SponsorItem } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n/context";
-import { INSTAGRAM_STATS } from "@/lib/club-links";
+import { CLUB_LINKS, INSTAGRAM_STATS, toMailtoHref } from "@/lib/club-links";
 import { isItemVisible, isPlaceholderItem, submitSponsorInquiry } from "@/lib/data/repository";
 import { readDemoStore } from "@/lib/data/demo-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -37,21 +37,21 @@ export function SponsorsClient({
 
   const deliverables = [
     {
-      title_fr: "Visibilité Terrain & Maillots",
-      title_en: "Court & Jersey Visibility",
+      title_fr: "Visibilité Maillots",
+      title_en: "Jersey Visibility",
       desc_fr:
-        "Logo sur les maillots des équipes école, banderoles autour du terrain extérieur ENSIAS et stands pendant les tournois.",
+        "Logo officiel de votre marque imprimé sur les maillots portés par nos équipes lors des matchs campus et des compétitions inter-écoles.",
       desc_en:
-        "Crest placement on school team kits, perimeter banners on the ENSIAS outdoor court, and booths during cups.",
+        "Official brand placement printed on our school team jerseys worn at campus games and inter-school competitions.",
     },
     {
       title_fr: "Audience Étudiante Ingénieurs",
       title_en: "Engineering Campus Reach",
       desc_fr: INSTAGRAM_STATS
-        ? `Accès direct aux étudiants 1A, 2A et 3A de l'ENSIAS à Rabat via nos événements et notre communauté Instagram (${INSTAGRAM_STATS.followers.toLocaleString("fr-FR")} abonnés).`
+        ? `Accès direct aux étudiants 1A, 2A et 3A de l'ENSIAS à Rabat via nos événements et notre communauté Instagram (${INSTAGRAM_STATS.followers.toLocaleString("fr-FR")} abonnés, ${INSTAGRAM_STATS.posts} publications).`
         : "Accès direct aux étudiants 1A, 2A et 3A de l'ENSIAS à Rabat via nos événements et nos réseaux sociaux.",
       desc_en: INSTAGRAM_STATS
-        ? `Direct connection with ENSIAS 1A/2A/3A engineering students in Rabat through live events and Instagram (${INSTAGRAM_STATS.followers.toLocaleString("en-US")} followers).`
+        ? `Direct connection with ENSIAS 1A/2A/3A engineering students in Rabat through live events and Instagram (${INSTAGRAM_STATS.followers.toLocaleString("en-US")} followers, ${INSTAGRAM_STATS.posts} posts).`
         : "Direct connection with ENSIAS 1A/2A/3A engineering students in Rabat through live events and social media.",
     },
     {
@@ -140,17 +140,33 @@ export function SponsorsClient({
               ))}
             </div>
 
-            <div className="pt-2">
-              <a
-                href="/esc-sponsor-pack.pdf"
-                download="ESC-Sponsor-Pack.pdf"
-                className="clip-triangle-corner inline-flex items-center gap-2 bg-[#F3EFE6] px-6 py-3 font-display text-sm font-black uppercase tracking-wider text-[#0B0B0C] hover:bg-[#AF0305] hover:text-[#F3EFE6]"
-              >
-                <TriangleBullet className="h-2.5 w-2.5 text-[#AF0305]" />
-                <span>
-                  {pick("Télécharger le Dossier Sponsor (PDF)", "Download Sponsor Pack (PDF)")}
-                </span>
-              </a>
+            <div className="rounded-[12px] border-2 border-[#E02722] bg-[#14181D] p-6 space-y-4">
+              <div className="flex items-center gap-2 font-display text-xs font-extrabold tracking-[0.2em] uppercase text-[#E02722]">
+                <TriangleBullet className="h-2.5 w-2.5" />
+                <span>{pick("INTÉRESSÉ ?", "INTERESTED?")}</span>
+              </div>
+              <p className="text-sm leading-relaxed text-[#F4F0E8]/90">
+                {pick(
+                  "Si vous êtes intéressé par un partenariat avec ENSIAS Sports Club, contactez directement le club par email ou via notre page LinkedIn officielle.",
+                  "If you are interested in partnering with ENSIAS Sports Club, please reach out to the club by email or through our official LinkedIn page."
+                )}
+              </p>
+              <div className="flex flex-wrap gap-3 pt-1">
+                <a
+                  href={toMailtoHref(CLUB_LINKS.clubEmail)}
+                  className="rounded-full bg-[#E02722] px-5 py-2.5 font-display text-xs font-black uppercase tracking-[0.14em] text-[#F4F0E8] transition-colors hover:bg-[#F4F0E8] hover:text-[#0C1013]"
+                >
+                  {CLUB_LINKS.clubEmail}
+                </a>
+                <a
+                  href={CLUB_LINKS.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full border border-[#F4F0E8]/40 px-5 py-2.5 font-display text-xs font-black uppercase tracking-[0.14em] text-[#F4F0E8] transition-colors hover:border-[#E02722] hover:bg-[#E02722]"
+                >
+                  LinkedIn ↗
+                </a>
+              </div>
             </div>
           </div>
 

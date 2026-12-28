@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, type KeyboardEvent, type MouseEvent } from "react";
-import type { BoardMember } from "@/lib/types";
+import type { BoardMember, PlayerAbilityStat } from "@/lib/types";
 import { CLUB_LINKS, toMailtoHref } from "@/lib/club-links";
 import { useLanguage } from "@/lib/i18n/context";
 import { getSportLabel } from "@/lib/i18n/dictionary";
+import { HaikyuuRadarChart } from "@/components/teams/TeamPlayerCard";
 import { EagleMark, SportMark, TriangleBullet } from "@/components/ui/Marks";
 
 export function CollectiblePlayerCard({ member }: { member: BoardMember }) {
@@ -31,11 +32,31 @@ export function CollectiblePlayerCard({ member }: { member: BoardMember }) {
     }
   };
 
+  const toFiveScale = (val: number) => Math.max(1, Math.min(5, Math.round(val / 20)));
+
   const statRows = [
     { label: t.board.stats.stamina, val: member.stats.stamina },
     { label: t.board.stats.organization, val: member.stats.organization },
     { label: t.board.stats.hype, val: member.stats.hype },
     { label: t.board.stats.trashTalk, val: member.stats.trashTalk },
+  ];
+
+  // Build 6-axis radar stats matching player performance cards
+  const radarStats: PlayerAbilityStat[] = [
+    { label_fr: "Endurance", label_en: "Stamina", value: toFiveScale(member.stats.stamina) },
+    { label_fr: "Orga", label_en: "Org", value: toFiveScale(member.stats.organization) },
+    { label_fr: "Hype", label_en: "Hype", value: toFiveScale(member.stats.hype) },
+    { label_fr: "Trash", label_en: "Trash", value: toFiveScale(member.stats.trashTalk) },
+    {
+      label_fr: "Esprit",
+      label_en: "Spirit",
+      value: toFiveScale(Math.round((member.stats.stamina + member.stats.hype) / 2)),
+    },
+    {
+      label_fr: "Leader",
+      label_en: "Lead",
+      value: toFiveScale(Math.round((member.stats.organization + member.stats.hype) / 2)),
+    },
   ];
 
   const memberEmail = member.email || CLUB_LINKS.clubEmail;
@@ -52,7 +73,7 @@ export function CollectiblePlayerCard({ member }: { member: BoardMember }) {
         onMouseLeave={handleMouseLeave}
         aria-pressed={flipped}
         aria-label={`${member.name} — ${t.board.flipHint}`}
-        className="group relative block h-[420px] w-full cursor-pointer text-left focus-visible:outline-none"
+        className="group relative block h-[465px] w-full cursor-pointer text-left focus-visible:outline-none"
       >
         <div
           className="preserve-3d relative h-full w-full transition-transform duration-500 ease-out"
@@ -60,38 +81,34 @@ export function CollectiblePlayerCard({ member }: { member: BoardMember }) {
             transform: `rotateX(${tilt.rx}deg) rotateY(${flipped ? 180 + tilt.ry : tilt.ry}deg)`,
           }}
         >
-          {/* FRONT OF COLLECTIBLE CARD — Printed Trading Card Look */}
-          <div className="backface-hidden clip-triangle-corner absolute inset-0 flex flex-col justify-between rounded-2xl border-2 border-[#0B0B0C] bg-[#F3EFE6] p-3.5 text-[#0B0B0C] shadow-[6px_6px_0_#AF0305] transition-colors group-hover:border-[#AF0305]">
-            {/* Top Header */}
-            <div className="flex items-center justify-between border-b-2 border-[#0B0B0C] pb-2">
+          {/* FRONT — Bold Dark Poster Card */}
+          <div className="backface-hidden absolute inset-0 flex flex-col justify-between rounded-2xl border-2 border-[#F4F0E8]/20 bg-[#14181D] p-4 text-[#F4F0E8] shadow-[6px_6px_0_#E02722] transition-colors group-hover:border-[#E02722]">
+            <div className="flex items-center justify-between border-b border-[#F4F0E8]/15 pb-2.5">
               <div className="flex items-center gap-2">
-                <span className="rounded-full bg-[#AF0305] px-2.5 py-0.5 font-display text-sm font-black italic tracking-wider text-[#F3EFE6]">
+                <span className="rounded-md bg-[#E02722] px-2.5 py-0.5 font-anton text-base tracking-wide text-[#F4F0E8]">
                   {member.promo}
                 </span>
-                <span className="font-display text-xs font-black tracking-[0.2em] uppercase text-[#0B0B0C]/65">
-                  ESC CARD
+                <span className="font-display text-xs font-extrabold tracking-[0.2em] uppercase text-[#F4F0E8]/60">
+                  ESC BOARD
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
-                <SportMark sport={member.fav_sport} className="h-5 w-5 text-[#AF0305]" />
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0B0B0C]/75">
+                <SportMark sport={member.fav_sport} className="h-5 w-5 text-[#E02722]" />
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#F4F0E8]/75">
                   {getSportLabel(member.fav_sport, locale)}
                 </span>
               </div>
             </div>
 
-            {/* Portrait Window */}
-            <div className="relative my-2.5 h-44 w-full overflow-hidden rounded-lg border-2 border-[#0B0B0C] bg-[#151517]">
+            {/* Portrait Window (no blurry dots) */}
+            <div className="relative my-3 h-52 w-full overflow-hidden rounded-xl border border-[#F4F0E8]/15 bg-[#0C1013]">
               {member.photo_url ? (
-                <>
-                  <img
-                    src={member.photo_url}
-                    alt={member.name}
-                    loading="lazy"
-                    className="halftone-photo h-full w-full object-cover"
-                  />
-                  <div className="halftone-overlay pointer-events-none absolute inset-0" />
-                </>
+                <img
+                  src={member.photo_url}
+                  alt={member.name}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
               ) : (
                 <div className="relative flex h-full w-full flex-col justify-between p-3">
                   <svg
@@ -100,38 +117,35 @@ export function CollectiblePlayerCard({ member }: { member: BoardMember }) {
                     aria-hidden="true"
                     className="absolute inset-0 h-full w-full"
                   >
-                    <rect width="300" height="200" fill="#141416" />
-                    <polygon points="0,180 300,30 300,95 0,200" fill="#AF0305" opacity="0.9" />
-                    <circle cx="150" cy="76" r="28" fill="#F3EFE6" opacity="0.22" />
-                    <path d="M90 198 C96 130, 204 130, 210 198 Z" fill="#F3EFE6" opacity="0.22" />
+                    <rect width="300" height="200" fill="#0C1013" />
+                    <polygon points="0,180 300,30 300,95 0,200" fill="#E02722" opacity="0.88" />
+                    <circle cx="150" cy="76" r="28" fill="#F4F0E8" opacity="0.22" />
+                    <path d="M90 198 C96 130, 204 130, 210 198 Z" fill="#F4F0E8" opacity="0.22" />
                   </svg>
-                  <div className="halftone-overlay pointer-events-none absolute inset-0" />
                   <div className="relative z-10 flex items-center justify-between">
                     <EagleMark className="h-6 w-7" />
                   </div>
                 </div>
               )}
-              <div className="absolute bottom-2 left-2 rounded-full bg-[#0B0B0C] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#F3EFE6]">
+              <div className="absolute right-2.5 bottom-2.5 rounded-full bg-[#0C1013]/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#F4F0E8]">
                 {t.board.flipHint} ↻
               </div>
             </div>
 
-            {/* Name & Role */}
             <div>
-              <h3 className="truncate font-display text-2xl font-black uppercase tracking-tight text-[#0B0B0C]">
+              <div className="font-display text-xs font-extrabold tracking-[0.16em] uppercase text-[#E02722]">
+                {pick(member.role_fr, member.role_en)}
+              </div>
+              <h3 className="mt-0.5 truncate font-anton text-3xl uppercase leading-none text-[#F4F0E8]">
                 {member.name}
               </h3>
-              <p className="truncate text-xs font-semibold text-[#0B0B0C]/70">
-                {pick(member.role_fr, member.role_en)}
-              </p>
             </div>
 
-            {/* Compact 4-Stat Strip */}
-            <div className="mt-2.5 grid grid-cols-4 gap-1.5 border-t-2 border-[#0B0B0C] pt-2.5">
+            <div className="mt-2.5 grid grid-cols-4 gap-1.5 border-t border-[#F4F0E8]/15 pt-2.5">
               {statRows.map((st) => (
-                <div key={st.label} className="rounded bg-[#0B0B0C] px-1.5 py-1 text-center text-[#F3EFE6]">
-                  <div className="font-display text-base font-black text-[#F3EFE6]">{st.val}</div>
-                  <div className="truncate text-[9px] font-semibold uppercase tracking-wider text-[#A8A298]">
+                <div key={st.label} className="rounded bg-[#0C1013] px-1.5 py-1 text-center text-[#F4F0E8]">
+                  <div className="font-anton text-base leading-none text-[#E02722]">{st.val}</div>
+                  <div className="mt-0.5 truncate text-[9px] font-semibold uppercase tracking-wider text-[#F4F0E8]/65">
                     {st.label}
                   </div>
                 </div>
@@ -139,51 +153,42 @@ export function CollectiblePlayerCard({ member }: { member: BoardMember }) {
             </div>
           </div>
 
-          {/* BACK OF COLLECTIBLE CARD */}
-          <div className="backface-hidden rotate-y-180 clip-triangle-corner absolute inset-0 flex flex-col justify-between rounded-2xl border-2 border-[#AF0305] bg-[#0B0B0C] p-4 text-[#F3EFE6] shadow-[6px_6px_0_#F3EFE6]">
-            <div>
-              <div className="flex items-center justify-between border-b border-[#262523] pb-2.5">
-                <span className="font-display text-xs font-extrabold tracking-[0.22em] uppercase text-[#AF0305]">
-                  ENSIAS T3ICH • {member.promo}
-                </span>
-                <EagleMark className="h-6 w-7" />
-              </div>
-
-              <h3 className="mt-3 font-display text-2xl font-black uppercase text-[#F3EFE6]">
-                {member.name}
-              </h3>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#AF0305]">
-                {pick(member.role_fr, member.role_en)}
-              </p>
-
-              <blockquote className="mt-3 border-l-2 border-[#AF0305] pl-3 text-sm italic leading-relaxed text-[#F3EFE6]/90">
-                “{pick(member.fun_line_fr, member.fun_line_en)}”
-              </blockquote>
-            </div>
-
-            {/* Detailed Stat Bars + Member Contact Links */}
-            <div className="space-y-1.5 border-t border-[#262523] pt-2.5">
-              {statRows.map((st) => (
-                <div key={st.label} className="space-y-0.5">
-                  <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider">
-                    <span className="text-[#A8A298]">{st.label}</span>
-                    <span className="font-display text-sm font-bold text-[#F3EFE6]">{st.val}</span>
-                  </div>
-                  <div className="h-1.5 w-full bg-[#151517]">
-                    <div
-                      className="h-full bg-[#AF0305]"
-                      style={{ width: `${Math.min(100, Math.max(0, st.val))}%` }}
-                    />
+          {/* BACK — Radar Chart Sheet matching TeamPlayerCard */}
+          <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-2xl border-2 border-[#0C1013] bg-[#F4F0E8] p-4 text-[#0C1013] shadow-[6px_6px_0_#E02722]">
+            <div className="border-b-2 border-[#0C1013] pb-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h3 className="truncate font-anton text-2xl uppercase leading-none text-[#0C1013]">
+                    {member.name}
+                  </h3>
+                  <div className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#0C1013]/75">
+                    ESC BOARD • {member.promo} • {getSportLabel(member.fav_sport, locale)}
                   </div>
                 </div>
-              ))}
+                <span className="shrink-0 rounded bg-[#E02722] px-2 py-0.5 font-display text-xs font-black uppercase text-[#F4F0E8]">
+                  {pick(member.role_fr, member.role_en)}
+                </span>
+              </div>
+            </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-[10px] uppercase tracking-widest text-[#A8A298]">
+            <div className="my-1 flex flex-col items-center">
+              <div className="text-center text-[10px] font-extrabold tracking-[0.14em] uppercase text-[#0C1013]">
+                {pick("PARAMÈTRES D'APTITUDE (SUR 5)", "ABILITY PARAMETERS (OUT OF 5)")}
+              </div>
+              <HaikyuuRadarChart stats={radarStats} accentColor="#E02722" locale={locale} />
+            </div>
+
+            <div className="border-t-2 border-[#0C1013] pt-2">
+              <p className="line-clamp-2 text-xs italic font-semibold leading-snug text-[#0C1013]">
+                “{pick(member.fun_line_fr, member.fun_line_en)}”
+              </p>
+
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] uppercase tracking-widest text-[#0C1013]/70">
                 <div className="flex items-center gap-2">
                   <a
                     href={toMailtoHref(memberEmail)}
                     onClick={(e) => e.stopPropagation()}
-                    className="border border-[#262523] bg-[#151517] px-2 py-0.5 font-bold text-[#F3EFE6] hover:border-[#AF0305]"
+                    className="rounded border border-[#0C1013]/30 bg-[#0C1013] px-2 py-0.5 font-bold text-[#F4F0E8] hover:bg-[#E02722]"
                   >
                     Email
                   </a>
@@ -192,14 +197,14 @@ export function CollectiblePlayerCard({ member }: { member: BoardMember }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="border border-[#AF0305]/60 bg-[#AF0305]/15 px-2 py-0.5 font-bold text-[#F3EFE6] hover:bg-[#AF0305]"
+                    className="rounded bg-[#E02722] px-2 py-0.5 font-bold text-[#F4F0E8] hover:bg-[#0C1013]"
                   >
                     LinkedIn ↗
                   </a>
                 </div>
-                <span className="flex items-center gap-1">
-                  <TriangleBullet className="h-2 w-2 text-[#AF0305]" />
-                  {t.board.flipHint} ↻
+                <span className="flex items-center gap-1 font-bold">
+                  <TriangleBullet className="h-2 w-2 text-[#E02722]" />
+                  {pick("Retourner ↻", "Flip back ↻")}
                 </span>
               </div>
             </div>

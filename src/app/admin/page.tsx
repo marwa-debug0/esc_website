@@ -660,7 +660,6 @@ export default function AdminPage() {
             ],
           },
           { key: "jersey_number", label: pick("Numéro maillot", "Jersey #"), type: "text" },
-          { key: "accent_color", label: pick("Couleur carte", "Card Accent Color"), type: "color" },
           { key: "sort_order", label: "Order", type: "number" },
         ];
       case "club_kits":
@@ -828,7 +827,7 @@ export default function AdminPage() {
           concern_en: "",
           signature_move_fr: "",
           signature_move_en: "",
-          accent_color: "#AF0305",
+          accent_color: "#E02722",
           photo_url: null,
           ability_stats: DEFAULT_VOLLEY_ABILITIES.map((s) => ({ ...s })),
           sort_order: 10,

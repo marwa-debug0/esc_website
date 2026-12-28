@@ -394,8 +394,6 @@ export function IllustratedPosterPlaceholder({
         )}
       </svg>
 
-      <div aria-hidden="true" className="halftone-overlay pointer-events-none absolute inset-0" />
-
       <div className="relative z-10 flex items-center justify-between">
         <span className="bg-[#0B0B0C] px-2 py-0.5 font-display text-[10px] font-black tracking-[0.2em] uppercase text-[#F3EFE6]">
           ESC • RABAT
@@ -456,9 +454,8 @@ export function TornCutoutPhoto({
               src={imageUrl}
               alt={alt}
               loading="lazy"
-              className="halftone-photo h-full w-full object-cover"
+              className="h-full w-full object-cover"
             />
-            <div aria-hidden="true" className="halftone-overlay pointer-events-none absolute inset-0" />
           </div>
         ) : (
           <IllustratedPosterPlaceholder label={label} artVariant={artVariant} />

@@ -58,10 +58,9 @@ export function TeamsClient({
           "Nos sélections filles et garçons et leurs cartes de performance : retournez chaque carte pour voir son diagramme d'aptitudes personnalisé.",
           "Our boys' and girls' squads with performance cards: flip any card to reveal its custom ability radar."
         )}
-        stamp="ENSIAS EAGLES"
       />
 
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 space-y-14">
+      <section className="px-5 py-10 sm:px-10 sm:py-14 space-y-14">
         {/* Filters */}
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2">
