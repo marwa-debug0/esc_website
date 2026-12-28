@@ -8,7 +8,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { SportMark, TriangleBullet } from "@/components/ui/Marks";
 
 export default function CampusMapPage() {
-  const { locale, pick } = useLanguage();
+  const { locale, t, pick } = useLanguage();
   const [selected, setSelected] = useState<CampusHotspot>(CAMPUS_HOTSPOTS[0]);
 
   return (
@@ -110,11 +110,8 @@ export default function CampusMapPage() {
                 );
               })}
             </div>
-            <div className="border-t border-[#262523] bg-[#0B0B0C] px-4 py-2 text-[11px] text-[#A8A298]">
-              {pick(
-                "Note : Illustration schématique indicative — repères exacts ajustables avec le plan du campus.",
-                "Note: Stylized indicative layout — exact hotspot coordinates can be tuned to match campus paths."
-              )}
+            <div className="border-t border-[#262523] bg-[#0B0B0C] px-4 py-3 text-sm text-[#A8A298]">
+              {t.footer.directions}
             </div>
           </div>
 

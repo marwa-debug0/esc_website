@@ -9,6 +9,7 @@ import { isItemVisible } from "@/lib/data/repository";
 import { readDemoStore } from "@/lib/data/demo-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { PageHero } from "@/components/ui/PageHero";
+import { AddToCalendarButton } from "@/components/ui/AddToCalendarButton";
 import { SportMark, TriangleBullet } from "@/components/ui/Marks";
 
 const DAYS_FR = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
@@ -128,9 +129,24 @@ export function ThisWeekClient({ initialSlots }: { initialSlots: WeeklySlot[] })
                           <h3 className="mt-2 font-display text-lg font-bold uppercase text-[#F3EFE6]">
                             {pick(slot.title_fr, slot.title_en)}
                           </h3>
-                          <div className="mt-1 flex items-center gap-1.5 text-xs text-[#A8A298]">
-                            <SportMark sport={slot.sport} className="h-3.5 w-3.5" />
-                            <span>{pick(slot.location_fr, slot.location_en)}</span>
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5 text-xs text-[#A8A298]">
+                              <SportMark sport={slot.sport} className="h-3.5 w-3.5" />
+                              <span>{pick(slot.location_fr, slot.location_en)}</span>
+                            </div>
+                            <AddToCalendarButton
+                              compact
+                              event={{
+                                uid: `slot-${slot.id}`,
+                                title: `${getSportLabel(slot.sport, locale)} — ${pick(slot.title_fr, slot.title_en)}`,
+                                location: pick(slot.location_fr, slot.location_en),
+                                description: pick(slot.title_fr, slot.title_en),
+                                url: "/this-week",
+                                dayOfWeek: slot.day_of_week,
+                                timeStart: slot.time_start,
+                                timeEnd: slot.time_end,
+                              }}
+                            />
                           </div>
                         </article>
                       );

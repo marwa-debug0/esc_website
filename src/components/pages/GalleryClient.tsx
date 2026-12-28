@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { GalleryAlbum } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n/context";
+import { INSTAGRAM_STATS } from "@/lib/club-links";
 import { getSportLabel } from "@/lib/i18n/dictionary";
 import { isItemVisible } from "@/lib/data/repository";
 import { readDemoStore } from "@/lib/data/demo-store";
@@ -31,7 +32,7 @@ export function GalleryClient({ initialAlbums }: { initialAlbums: GalleryAlbum[]
           "Un album par événement. Ajoutez vos vraies photos depuis /admin. Un doute sur une image ? Demande de retrait en un clic en bas de page.",
           "One album per event. Upload real shots from /admin. Need a photo removed? Use the takedown link in the footer."
         )}
-        stamp="223+ POSTS"
+        stamp={INSTAGRAM_STATS ? `${INSTAGRAM_STATS.posts}+ POSTS` : "ENSIAS T3ICH"}
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">

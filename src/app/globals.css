@@ -3,6 +3,8 @@
 @theme {
   --font-display: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
   --font-sans: var(--font-ibm-plex-sans), "IBM Plex Sans", sans-serif;
+  --font-anton: var(--font-anton), "Anton", sans-serif;
+  --font-marker: var(--font-permanent-marker), "Permanent Marker", cursive;
 
   --color-void: #0b0b0c;
   --color-charcoal: #151517;
@@ -37,11 +39,32 @@ html {
 }
 
 body {
-  background-color: var(--bg-void);
+  background-color: #d62420;
   color: var(--ink-paper);
   font-family: var(--font-sans);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Poster panel styling for every inner page body below PageHero */
+.esc-poster-hero ~ section,
+.esc-poster-hero ~ div {
+  width: 100% !important;
+  max-width: none !important;
+  margin-top: 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: #0c1013;
+  color: #f4f0e8;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .esc-poster-hero ~ section,
+  .esc-poster-hero ~ div {
+    margin-top: 1.25rem;
+  }
 }
 
 /* Tactile poster grain overlay */

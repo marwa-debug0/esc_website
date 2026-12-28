@@ -75,37 +75,41 @@ function JoinFormContent() {
             <p className="text-sm leading-relaxed text-[#A8A298]">
               {waUrl
                 ? pick(
-                    "Pas de paperasse compliquée : écris au bureau sur Instagram ou WhatsApp, ou passe directement au terrain extérieur.",
-                    "No heavy paperwork: DM the board on Instagram or WhatsApp, or just show up at the outdoor court."
+                    "Option principale : écris-nous sur WhatsApp ou Instagram DM. Le formulaire ci-dessous reste disponible en secours.",
+                    "Primary option: message us on WhatsApp or Instagram DM. The quick form below is always here as backup."
                   )
                 : pick(
-                    "Pas de paperasse compliquée : écris au bureau sur Instagram ou LinkedIn, ou passe directement au terrain extérieur.",
-                    "No heavy paperwork: DM the board on Instagram or LinkedIn, or just show up at the outdoor court."
+                    "Option principale : écris-nous sur Instagram DM (ou LinkedIn). Le formulaire ci-dessous reste disponible en secours.",
+                    "Primary option: message us on Instagram DM (or LinkedIn). The quick form below is always here as backup."
                   )}
             </p>
 
             <div className="space-y-3 pt-2">
-              <a
-                href={igUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex w-full items-center justify-between bg-[#F3EFE6] px-4 py-3 font-display text-sm font-black uppercase tracking-wider text-[#0B0B0C] hover:bg-[#AF0305] hover:text-[#F3EFE6]"
-              >
-                <span>Instagram DM</span>
-                <TriangleBullet className="h-2.5 w-2.5 rotate-90" />
-              </a>
-
               {waUrl && (
                 <a
                   href={waUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex w-full items-center justify-between border border-[#262523] bg-[#0B0B0C] px-4 py-3 font-display text-sm font-bold uppercase tracking-wider text-[#F3EFE6] hover:border-[#AF0305]"
+                  className="flex w-full items-center justify-between bg-[#AF0305] px-4 py-3.5 font-display text-sm font-black uppercase tracking-wider text-[#F3EFE6] hover:bg-[#D61F22]"
                 >
                   <span>WhatsApp ESC</span>
-                  <TriangleBullet className="h-2.5 w-2.5 rotate-90 text-[#AF0305]" />
+                  <TriangleBullet className="h-2.5 w-2.5 rotate-90" />
                 </a>
               )}
+
+              <a
+                href={igUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex w-full items-center justify-between px-4 py-3.5 font-display text-sm font-black uppercase tracking-wider ${
+                  waUrl
+                    ? "bg-[#F3EFE6] text-[#0B0B0C] hover:bg-[#AF0305] hover:text-[#F3EFE6]"
+                    : "bg-[#AF0305] text-[#F3EFE6] hover:bg-[#D61F22]"
+                }`}
+              >
+                <span>Instagram DM</span>
+                <TriangleBullet className="h-2.5 w-2.5 rotate-90" />
+              </a>
 
               <a
                 href={liUrl}
@@ -120,14 +124,14 @@ function JoinFormContent() {
           </div>
         </div>
 
-        {/* Short Tryout Form */}
+        {/* Short Tryout Form (Backup) */}
         <div className="lg:col-span-7">
           <form
             onSubmit={handleSubmit}
             className="border-2 border-[#262523] bg-[#151517] p-6 space-y-4"
           >
             <h2 className="font-display text-3xl font-black italic uppercase text-[#F3EFE6]">
-              {pick("Formulaire Rapide / Détection", "Quick Join / Tryout Form")}
+              {pick("Formulaire Rapide (option secours)", "Quick Join Form (backup option)")}
             </h2>
 
             {submitted && (
@@ -260,7 +264,7 @@ function JoinFormContent() {
 }
 
 export default function JoinPage() {
-  const { pick } = useLanguage();
+  const { t, pick } = useLanguage();
   return (
     <div>
       <PageHero
@@ -275,6 +279,34 @@ export default function JoinPage() {
       <Suspense fallback={<div className="p-10 text-center text-sm text-[#A8A298]">Loading...</div>}>
         <JoinFormContent />
       </Suspense>
+
+      {/* FAQ Section */}
+      <section aria-labelledby="heading-join-faq" className="mx-auto max-w-5xl px-4 pb-16 sm:px-6">
+        <div className="border-t border-[#262523] pt-12">
+          <span className="font-display text-xs font-extrabold tracking-[0.22em] uppercase text-[#AF0305]">
+            {t.joinFaq.eyebrow}
+          </span>
+          <h2
+            id="heading-join-faq"
+            className="mt-1 font-display text-3xl font-black italic uppercase text-[#F3EFE6] sm:text-4xl"
+          >
+            {t.joinFaq.title}
+          </h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {t.joinFaq.items.map((item) => (
+              <div
+                key={item.q}
+                className="border-2 border-[#262523] bg-[#151517] p-5 space-y-2"
+              >
+                <h3 className="font-display text-xl font-black uppercase text-[#F3EFE6]">
+                  {item.q}
+                </h3>
+                <p className="text-sm leading-relaxed text-[#A8A298]">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

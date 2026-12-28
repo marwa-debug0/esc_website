@@ -6,8 +6,10 @@ import type { ClubEvent } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n/context";
 import { getSportLabel } from "@/lib/i18n/dictionary";
 import { computeEventBadge, isItemVisible } from "@/lib/data/repository";
+import { formatEventDate } from "@/lib/format-date";
 import { readDemoStore } from "@/lib/data/demo-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { AddToCalendarButton } from "@/components/ui/AddToCalendarButton";
 import { SportMark, TornCutoutPhoto, TriangleBullet } from "@/components/ui/Marks";
 
 export function ArticleDetailClient({
@@ -62,19 +64,10 @@ export function ArticleDetailClient({
     )
   );
 
-  const formattedDate = event.starts_at
-    ? new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-US", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(new Date(event.starts_at))
-    : "";
+  const formattedDate = event.starts_at ? formatEventDate(event.starts_at, locale) : "";
 
   return (
-    <article className="bg-[#0B0B0C] pb-20">
+    <article className="overflow-hidden rounded-[12px] border border-black/30 bg-[#0C1013] pb-20 shadow-[0_24px_60px_rgba(0,0,0,0.4)]">
       {/* Top Editorial Header */}
       <header className="border-b border-[#262523] bg-[#141416] pt-12 pb-10">
         <div className="mx-auto max-w-4xl px-5 sm:px-8">
@@ -85,12 +78,17 @@ export function ArticleDetailClient({
             >
               ← {pick("Tous les articles", "All articles")}
             </Link>
-            <Link
-              href="/admin"
-              className="rounded-full border border-[#262523] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#AF0305] hover:border-[#AF0305]"
-            >
-              {pick("Modifier dans /admin", "Edit in /admin")}
-            </Link>
+            <AddToCalendarButton
+              event={{
+                uid: `event-${event.id}`,
+                title: pick(event.title_fr, event.title_en),
+                description: pick(event.description_fr, event.description_en),
+                location: pick(event.location_fr, event.location_en),
+                startIso: event.starts_at,
+                endIso: event.ends_at,
+                url: `/articles/${event.id}`,
+              }}
+            />
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">

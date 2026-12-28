@@ -25,6 +25,11 @@ import {
   MyProfilePanel,
   TeamAccessPanel,
 } from "@/components/admin/AdminTeamAuditPanels";
+import {
+  LiveAndWrappedAdminPanel,
+  MuseumAdminPanel,
+  VoteAdminPanel,
+} from "@/components/admin/AdminExtraPanels";
 import { TriangleBullet } from "@/components/ui/Marks";
 
 type AdminTab =
@@ -38,12 +43,18 @@ type AdminTab =
   | "hall_of_fame"
   | "gallery_albums"
   | "sponsors"
+  | "museum"
+  | "votes"
+  | "live_wrapped"
   | "inbox"
   | "profile"
   | "team_access"
   | "activity_log";
 
-type ContentTab = Exclude<AdminTab, "inbox" | "profile" | "team_access" | "activity_log">;
+type ContentTab = Exclude<
+  AdminTab,
+  "inbox" | "profile" | "team_access" | "activity_log" | "museum" | "votes" | "live_wrapped"
+>;
 
 const SPORT_OPTIONS = [
   ...SPORTS_META.map((s) => ({ value: s.key, label: s.name_en })),
@@ -470,6 +481,9 @@ export default function AdminPage() {
     { id: "club_kits", fr: "Tenues du Club", en: "Club Kits" },
     { id: "board_members", fr: "Bureau (9)", en: "Board" },
     { id: "hall_of_fame", fr: "Palmarès", en: "Hall of Fame" },
+    { id: "museum", fr: "Musée", en: "Museum" },
+    { id: "votes", fr: "Vote du mois", en: "Monthly Vote" },
+    { id: "live_wrapped", fr: "Live & Wrapped", en: "Live & Wrapped" },
     { id: "gallery_albums", fr: "Galerie", en: "Gallery" },
     { id: "sponsors", fr: "Sponsors", en: "Sponsors" },
     { id: "inbox", fr: "Messages", en: "Inbox" },
@@ -858,7 +872,13 @@ export default function AdminPage() {
   };
 
   const isContentTab = (t: AdminTab): t is ContentTab =>
-    t !== "inbox" && t !== "profile" && t !== "team_access" && t !== "activity_log";
+    t !== "inbox" &&
+    t !== "profile" &&
+    t !== "team_access" &&
+    t !== "activity_log" &&
+    t !== "museum" &&
+    t !== "votes" &&
+    t !== "live_wrapped";
 
   const describeItem = (row: Record<string, unknown>) =>
     String(row.title_fr || row.name || row.competition_fr || row.id || "item");
@@ -1120,7 +1140,7 @@ export default function AdminPage() {
     : [];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 space-y-8">
+    <div className="mx-auto max-w-7xl rounded-[12px] border border-black/30 bg-[#0C1013] px-4 py-8 shadow-[0_24px_60px_rgba(0,0,0,0.4)] sm:px-6 sm:py-12 space-y-8">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#262523] pb-5">
         <div className="flex items-center gap-4">
@@ -1218,6 +1238,12 @@ export default function AdminPage() {
           logs={auditLogs}
           onRefresh={() => loadAdminMeta(sessionEmail, role)}
         />
+      ) : tab === "museum" ? (
+        <MuseumAdminPanel />
+      ) : tab === "votes" ? (
+        <VoteAdminPanel />
+      ) : tab === "live_wrapped" ? (
+        <LiveAndWrappedAdminPanel />
       ) : tab === "inbox" ? (
         <div className="grid gap-8 lg:grid-cols-2">
           <div className="space-y-4">

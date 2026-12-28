@@ -5,7 +5,6 @@ import type {
   ClubStat,
   GalleryAlbum,
   HallOfFameEntry,
-  MatchOfWeek,
   MatchResult,
   PosterItem,
   SchoolTeam,
@@ -65,27 +64,16 @@ export async function getClubStats(): Promise<ClubStat[]> {
 }
 
 export async function getPublicHomeData() {
-  const [events, weeklySlots, matchList, boardMembers, sponsors, albums, teams, stats] =
-    await Promise.all([
-      fetchPublicTable<ClubEvent>("club_events", { column: "starts_at", ascending: true }, true),
-      fetchPublicTable<WeeklySlot>("weekly_slots", { column: "day_of_week", ascending: true }),
-      fetchPublicTable<MatchOfWeek>("match_of_week", { column: "kickoff_at", ascending: false }),
-      fetchPublicTable<BoardMember>("board_members", { column: "sort_order", ascending: true }),
-      fetchPublicTable<SponsorItem>("sponsors"),
-      fetchPublicTable<GalleryAlbum>("gallery_albums", { column: "event_date", ascending: false }),
-      fetchPublicTable<SchoolTeam>("school_teams"),
-      getClubStats(),
-    ]);
+  const [events, weeklySlots, albums] = await Promise.all([
+    fetchPublicTable<ClubEvent>("club_events", { column: "starts_at", ascending: true }, true),
+    fetchPublicTable<WeeklySlot>("weekly_slots", { column: "day_of_week", ascending: true }),
+    fetchPublicTable<GalleryAlbum>("gallery_albums", { column: "event_date", ascending: false }),
+  ]);
 
   return {
     events,
     weeklySlots,
-    matchOfWeek: matchList[0] ?? null,
-    boardMembers,
-    sponsors,
     albums,
-    teams,
-    stats,
   };
 }
 

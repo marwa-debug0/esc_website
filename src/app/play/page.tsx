@@ -21,7 +21,25 @@ export default function PlayPage() {
         stamp="ENSIAS T3ICH"
       />
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 space-y-10">
+        {/* Quiz CTA Banner */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-2 border-[#AF0305] bg-[#151517] p-6">
+          <div>
+            <span className="font-display text-xs font-extrabold tracking-[0.2em] uppercase text-[#AF0305]">
+              {pick("5 QUESTIONS RAPIDES", "5 QUICK QUESTIONS")}
+            </span>
+            <h2 className="mt-1 font-display text-3xl font-black italic uppercase text-[#F3EFE6]">
+              {pick("Quel sport te correspond ?", "Which sport suits you?")}
+            </h2>
+          </div>
+          <Link
+            href="/quiz"
+            className="rounded-full bg-[#AF0305] px-6 py-3 font-display text-sm font-black uppercase tracking-wider text-white hover:bg-[#D61F22]"
+          >
+            {pick("Faire le quiz →", "Take the quiz →")}
+          </Link>
+        </div>
+
         <div className="grid gap-6 md:grid-cols-2">
           {SPORTS_META.map((sp, idx) => (
             <article

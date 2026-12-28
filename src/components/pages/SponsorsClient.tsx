@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { ClubStat, SponsorItem } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n/context";
+import { INSTAGRAM_STATS } from "@/lib/club-links";
 import { isItemVisible, isPlaceholderItem, submitSponsorInquiry } from "@/lib/data/repository";
 import { readDemoStore } from "@/lib/data/demo-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -46,10 +47,12 @@ export function SponsorsClient({
     {
       title_fr: "Audience Étudiante Ingénieurs",
       title_en: "Engineering Campus Reach",
-      desc_fr:
-        "Accès direct aux étudiants 1A, 2A et 3A de l'ENSIAS à Rabat via nos événements et notre communauté Instagram (1 901 abonnés).",
-      desc_en:
-        "Direct connection with ENSIAS 1A/2A/3A engineering students in Rabat through live events and Instagram (1,901 followers).",
+      desc_fr: INSTAGRAM_STATS
+        ? `Accès direct aux étudiants 1A, 2A et 3A de l'ENSIAS à Rabat via nos événements et notre communauté Instagram (${INSTAGRAM_STATS.followers.toLocaleString("fr-FR")} abonnés).`
+        : "Accès direct aux étudiants 1A, 2A et 3A de l'ENSIAS à Rabat via nos événements et nos réseaux sociaux.",
+      desc_en: INSTAGRAM_STATS
+        ? `Direct connection with ENSIAS 1A/2A/3A engineering students in Rabat through live events and Instagram (${INSTAGRAM_STATS.followers.toLocaleString("en-US")} followers).`
+        : "Direct connection with ENSIAS 1A/2A/3A engineering students in Rabat through live events and social media.",
     },
     {
       title_fr: "Co-branding Événements",

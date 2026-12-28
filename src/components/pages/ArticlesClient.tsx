@@ -6,9 +6,11 @@ import type { ClubEvent } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n/context";
 import { getSportLabel } from "@/lib/i18n/dictionary";
 import { computeEventBadge, isItemVisible } from "@/lib/data/repository";
+import { formatEventDate } from "@/lib/format-date";
 import { readDemoStore } from "@/lib/data/demo-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { PageHero } from "@/components/ui/PageHero";
+import { AddToCalendarButton } from "@/components/ui/AddToCalendarButton";
 import { SportMark, TornCutoutPhoto, TriangleBullet } from "@/components/ui/Marks";
 
 export function ArticlesClient({ initialEvents }: { initialEvents: ClubEvent[] }) {
@@ -89,14 +91,28 @@ export function ArticlesClient({ initialEvents }: { initialEvents: ClubEvent[] }
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#262523] pt-3 text-xs font-semibold">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#262523] pt-3 text-xs font-semibold">
                     <span className="text-[#A8A298]">
-                      {photoCount} {pick("photo(s)", "photo(s)")}
+                      {ev.starts_at ? formatEventDate(ev.starts_at, locale) : `${photoCount} ${pick("photo(s)", "photo(s)")}`}
                     </span>
-                    <span className="inline-flex items-center gap-1 uppercase tracking-wider text-[#F3EFE6] group-hover:text-[#AF0305]">
-                      <TriangleBullet className="h-2 w-2 text-[#AF0305]" />
-                      {pick("Lire l'article →", "Read article →")}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <AddToCalendarButton
+                        compact
+                        event={{
+                          uid: `event-${ev.id}`,
+                          title: pick(ev.title_fr, ev.title_en),
+                          description: pick(ev.description_fr, ev.description_en),
+                          location: pick(ev.location_fr, ev.location_en),
+                          startIso: ev.starts_at,
+                          endIso: ev.ends_at,
+                          url: `/articles/${ev.id}`,
+                        }}
+                      />
+                      <span className="inline-flex items-center gap-1 uppercase tracking-wider text-[#F3EFE6] group-hover:text-[#AF0305]">
+                        <TriangleBullet className="h-2 w-2 text-[#AF0305]" />
+                        {pick("Lire →", "Read →")}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </Link>
